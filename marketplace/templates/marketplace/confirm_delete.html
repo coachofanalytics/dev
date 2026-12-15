@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Delete {{ kind }} - Biashara Bridges{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow">
+                <div class="card-body p-4">
+                    <h1 class="h4">Delete this {{ kind }}?</h1>
+                    <p><strong>{{ item.title }}</strong> will be removed for good. This cannot be undone.</p>
+                    {% if applications %}<div class="alert alert-warning">{{ applications }} application{{ applications|pluralize }} will be deleted with it. To stop new applications and keep these, close the job instead.</div>{% endif %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">Yes, delete it</button>
+                        <a href="{{ back_url }}" class="btn btn-outline-secondary">Keep it</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

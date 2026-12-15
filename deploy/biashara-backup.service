@@ -1,0 +1,6 @@
+[Unit]
+Description=Backup of Biashara Bridges (database, uploads, settings)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/biashara-backup

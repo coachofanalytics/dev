@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block extra_css %}
+<style>
+    .roi-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 30px;
+        margin-bottom: 20px;
+    }
+    .roi-card h6, .roi-card h2, .roi-card small { color: white !important; }
+    .roi-positive { color: #6ee7b7 !important; }
+    .roi-negative { color: #fca5a5 !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="mb-4">ROI Projection Dashboard</h2>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="roi-card">
+                <h6>Total Invested</h6>
+                <h2>${{ roi_data.invested_amount|floatformat:2|intcomma }}</h2>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="roi-card">
+                <h6>Current Value</h6>
+                <h2>${{ roi_data.current_value|floatformat:2|intcomma }}</h2>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="roi-card">
+                <h6>Total ROI</h6>
+                <h2 class="{% if roi_data.roi_percentage >= 0 %}roi-positive{% else %}roi-negative{% endif %}">
+                    {{ roi_data.roi_percentage|floatformat:1 }}%
+                </h2>
+                <small>${{ roi_data.absolute_gain|floatformat:2|intcomma }}</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- ROI Chart -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="card-title">ROI by Investment</h5>
+            <canvas id="roiChart" height="80"></canvas>
+        </div>
+    </div>
+
+    <!-- Investment Details Table -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h5 class="card-title">Investment Breakdown</h5>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Business</th>
+                            <th>Invested</th>
+                            <th>Equity %</th>
+                            <th>Current Valuation</th>
+                            <th>Equity Value</th>
+                            <th>ROI</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for inv in roi_data.investments %}
+                        <tr>
+                            <td>{{ inv.business }}</td>
+                            <td>${{ inv.invested|floatformat:2|intcomma }}</td>
+                            <td>{{ inv.equity_pct|floatformat:2 }}%</td>
+                            <td>${{ inv.current_valuation|floatformat:2|intcomma }}</td>
+                            <td>${{ inv.current_equity_value|floatformat:2|intcomma }}</td>
+                            <td class="{% if inv.roi >= 0 %}roi-positive{% else %}roi-negative{% endif %}">
+                                {{ inv.roi|floatformat:1 }}%
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">No investments with valuation data available</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" integrity="sha384-e6nUZLBkQ86NJ6TVVKAeSaK8jWa3NhkYWZFomE39AvDbQWeie9PlQqM3pmYW5d1g" crossorigin="anonymous"></script>
+<script>
+    const ctx = document.getElementById('roiChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: {{ chart_labels|safe }},
+            datasets: [{
+                label: 'ROI %',
+                data: {{ chart_values|safe }},
+                backgroundColor: 'rgba(102, 126, 234, 0.8)',
+                borderColor: 'rgba(102, 126, 234, 1)',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return value + '%';
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,73 @@
+asgiref==3.10.0
+Django==5.2.20
+pillow==13.0.0
+psycopg2-binary==2.9.11
+python-decouple==3.8
+sqlparse==0.6.1
+tzdata==2025.2
+gunicorn
+python-dotenv
+whitenoise
+dj-database-url
+django-ratelimit
+django-countries==8.2.0
+
+# Social Authentication
+social-auth-app-django==8.1.0
+social-auth-core==7.2.0
+
+# Email verification
+django-allauth==65.22.1
+
+# Payment Gateway Dependencies
+stripe==13.1.2
+paypalrestsdk==1.13.3
+cryptography==50.0.2
+requests==2.34.2
+
+# Task Queue
+celery==5.4.0
+redis==5.0.1
+django-redis==5.4.0
+
+# PDF Generation
+reportlab==4.0.7
+
+# Testing
+pytest==9.2.0
+pytest-django==4.14.0
+pytest-cov==7.1.0
+pytest-xdist==3.8.0
+factory-boy==3.3.0
+faker==22.0.0
+coverage==7.17.3
+django-coverage-plugin==3.2.2
+
+# Code Quality
+black==26.10.1
+flake8==7.0.0
+mypy==1.8.0
+bandit==1.7.6
+pre-commit==3.6.0
+django-stubs==5.2.9
+detect-secrets==1.4.0
+
+# MFA & Security
+pyotp==2.9.0
+qrcode==7.4.2
+django-axes==6.1.1
+django-user-agents==0.4.0
+python-magic==0.4.27
+argon2-cffi==23.1.0
+
+# REST API & Documentation
+djangorestframework==3.18.3
+drf-spectacular==0.30.0
+
+
+# OCR
+pytesseract==0.3.10
+pdf2image==1.17.0
+rapidfuzz==3.6.1
+django-crispy-forms==2.5
+crispy-bootstrap5==2025.6

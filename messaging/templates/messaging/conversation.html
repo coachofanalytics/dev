@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}
+{% if other_participant %}{{ other_participant.get_full_name|default:other_participant.username }}{% else %}Conversation{% endif %}
+– Biashara Bridges
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .chat-window {
+        height: 480px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 20px;
+        background: #f8f9fa;
+    }
+    .msg-bubble {
+        max-width: 70%;
+        padding: 10px 16px;
+        border-radius: 18px;
+        font-size: 0.95rem;
+        line-height: 1.5;
+        word-break: break-word;
+    }
+    .msg-bubble.mine {
+        align-self: flex-end;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: #fff;
+        border-bottom-right-radius: 4px;
+    }
+    .msg-bubble.theirs {
+        align-self: flex-start;
+        background: #fff;
+        border: 1px solid #dee2e6;
+        border-bottom-left-radius: 4px;
+    }
+    .msg-meta {
+        font-size: 0.75rem;
+        opacity: 0.65;
+        margin-top: 4px;
+    }
+    .msg-mine-wrap { display: flex; flex-direction: column; align-items: flex-end; }
+    .msg-theirs-wrap { display: flex; flex-direction: column; align-items: flex-start; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 760px;">
+    <!-- Header -->
+    <div class="card border-0 shadow-sm mb-0" style="border-radius: 12px 12px 0 0;">
+        <div class="card-body d-flex align-items-center gap-3 py-3">
+            <a href="{% url 'messaging:inbox' %}" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+            {% if other_participant %}
+            <div>
+                {% if other_participant.profile.profile_image %}
+                <img src="{{ other_participant.profile.profile_image.url }}" class="rounded-circle me-2"
+                     width="40" height="40" style="object-fit:cover;" alt="{{ other_participant.username }}">
+                {% else %}
+                <span class="rounded-circle d-inline-flex align-items-center justify-content-center me-2"
+                      style="width:40px;height:40px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;font-size:1rem;vertical-align:middle;">
+                    {{ other_participant.username|first|upper }}
+                </span>
+                {% endif %}
+                <strong>{{ other_participant.get_full_name|default:other_participant.username }}</strong>
+                {% if other_participant.profile.category %}
+                <span class="badge ms-1
+                    {% if other_participant.profile.category.slug == 'investor' %}bg-success
+                    {% elif other_participant.profile.category.slug == 'business' %}bg-primary
+                    {% else %}bg-info{% endif %}">
+                    {{ other_participant.profile.category.name }}
+                </span>
+                {% endif %}
+            </div>
+            {% endif %}
+            <div class="ms-auto">
+                <form method="post" action="{% url 'messaging:archive_conversation' conversation.pk %}"
+                      onsubmit="return confirm('Archive this conversation?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-secondary" title="Archive">
+                        <i class="bi bi-archive"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% if conversation.subject %}
+        <div class="px-4 pb-2 text-muted small"><i class="bi bi-tag me-1"></i>{{ conversation.subject }}</div>
+        {% endif %}
+    </div>
+
+    <!-- Messages -->
+    <div class="chat-window border-start border-end" id="chatWindow">
+        {% for msg in msgs %}
+        {% if msg.sender == request.user %}
+        <div class="msg-mine-wrap">
+            <div class="msg-bubble mine">{{ msg.body }}</div>
+            <div class="msg-meta text-end">{{ msg.sent_at|naturaltime }}</div>
+        </div>
+        {% else %}
+        <div class="msg-theirs-wrap">
+            <div class="msg-bubble theirs">{{ msg.body }}</div>
+            <div class="msg-meta">{{ msg.sent_at|naturaltime }}</div>
+        </div>
+        {% endif %}
+        {% empty %}
+        <div class="text-center text-muted py-5">
+            <i class="bi bi-chat-dots display-4 d-block mb-2"></i>
+            No messages yet. Say hello!
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Reply form -->
+    <div class="card border-0 shadow-sm" style="border-radius: 0 0 12px 12px; border-top: 1px solid #dee2e6;">
+        <div class="card-body p-3">
+            <form method="post" id="replyForm">
+                {% csrf_token %}
+                <div class="input-group">
+                    <textarea name="body" id="msgBody" class="form-control" rows="2"
+                              placeholder="Write a message..." required
+                              style="resize:none;border-radius:8px 0 0 8px;"></textarea>
+                    <button type="submit" class="btn btn-primary px-4" style="border-radius: 0 8px 8px 0;">
+                        <i class="bi bi-send-fill"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-scroll chat to bottom
+    const chatWindow = document.getElementById('chatWindow');
+    if (chatWindow) {
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    // Ctrl+Enter to submit
+    document.getElementById('msgBody').addEventListener('keydown', function(e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+            document.getElementById('replyForm').submit();
+        }
+    });
+</script>
+{% endblock %}

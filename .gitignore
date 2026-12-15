@@ -1,0 +1,87 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+env/
+ENV/
+
+# Django
+*.log
+db.sqlite3
+db.sqlite3-journal
+/media
+/staticfiles
+
+# Environment variables and credentials (only the example, with placeholder values, is tracked)
+.env
+.env.*
+!.env.example
+*credentials*.json
+*.pem
+*.key
+
+# Celery beat
+celerybeat-schedule*
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Coverage reports
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+
+# Pytest
+.pytest_cache/
+
+# Backup files
+*.bak
+
+# Force rebuild
+
+# Documents and reports: kept on the computer, not needed to run the site
+*.pdf
+!static/**/*.pdf
+/SUMMARY REPORTS/
+/reports/
+/Biashara_Bridges_*.csv
+/tests/regression/outputs/
+
+# One time scripts that create those documents (receipts and invoices come from payments/services/pdf_service.py)
+/convert_to_pdf.py
+/create_documentation_pdf.py
+/generate_*.py
+/scripts/generate_*_report.py

@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'kyc:staff_escalation_list' %}">Escalations</a></li>
+            <li class="breadcrumb-item active" aria-current="page">#{{ escalation.id }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Escalation Details</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-3">User</dt>
+                        <dd class="col-sm-9">
+                            <a href="{% url 'admin:auth_user_change' escalation.user.id %}" target="_blank">
+                                {{ escalation.user.username }}
+                            </a>
+                            <small class="text-muted">({{ escalation.user.email }})</small>
+                        </dd>
+
+                        <dt class="col-sm-3">Risk Score</dt>
+                        <dd class="col-sm-9">
+                            {% if escalation.risk_score %}
+                            <span
+                                class="badge bg-{% if escalation.risk_score.risk_level == 'high' %}danger{% else %}warning{% endif %}">
+                                {{ escalation.risk_score.risk_level|upper }}
+                            </span>
+                            (Score: {{ escalation.risk_score.total_score }})
+                            {% else %}
+                            N/A
+                            {% endif %}
+                        </dd>
+
+                        <dt class="col-sm-3">Reason</dt>
+                        <dd class="col-sm-9">{{ escalation.reason }}</dd>
+
+                        <dt class="col-sm-3">Description</dt>
+                        <dd class="col-sm-9">{{ escalation.description|default:"No description provided."|linebreaks }}
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Resolution</h5>
+                </div>
+                <div class="card-body">
+                    {% if escalation.status == 'resolved' or escalation.status == 'closed' %}
+                    <div class="alert alert-success">
+                        <i class="bi bi-check-circle-fill me-2"></i> This escalation is <strong>{{ escalation.get_status_display }}</strong>.
+                    </div>
+                    <dl class="row">
+                        <dt class="col-sm-3">Resolved By</dt>
+                        <dd class="col-sm-9">{{ escalation.resolved_by.username }}</dd>
+                        <dt class="col-sm-3">Resolved At</dt>
+                        <dd class="col-sm-9">{{ escalation.resolved_at }}</dd>
+                        <dt class="col-sm-3">Notes</dt>
+                        <dd class="col-sm-9">{{ escalation.resolution_notes }}</dd>
+                    </dl>
+                    {% else %}
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label for="resolution_notes" class="form-label">Resolution Notes *</label>
+                            <textarea name="resolution_notes" id="resolution_notes" class="form-control" rows="4"
+                                required></textarea>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" name="action" value="resolve" class="btn btn-success">
+                                <i class="bi bi-check-lg me-1"></i> Resolve & Close
+                            </button>
+
+                            {% if not escalation.assigned_to %}
+                            <button type="submit" name="action" value="assign" class="btn btn-outline-primary"
+                                formnovalidate>
+                                <i class="bi bi-person-check me-1"></i> Assign to Me
+                            </button>
+                            {% endif %}
+                        </div>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">Status Info</h6>
+                </div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Parameters
+                        <span class="badge bg-secondary">{{ escalation.priority|title }} Priority</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Status
+                        <span class="badge bg-primary">{{ escalation.get_status_display }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Assigned To
+                        <span>{{ escalation.assigned_to.username|default:"Unassigned" }}</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="d-grid">
+                <a href="{% url 'kyc:staff_escalation_list' %}" class="btn btn-outline-secondary">
+                    &larr; Back to List
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

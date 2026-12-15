@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ page_title }} - Biashara Bridges{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h2 mb-1">{{ page_title }}</h1>
+            <p class="text-muted mb-0">Opportunities matched to your investment preferences</p>
+        </div>
+        <a href="{% url 'investment_preferences' %}" class="btn btn-outline-primary">
+            <i class="bi bi-sliders me-2"></i>Update Preferences
+        </a>
+    </div>
+
+    {% if not has_preferences %}
+    <!-- No Preferences Set -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body text-center py-5">
+            <div class="mb-3">
+                <i class="bi bi-sliders fs-1 text-warning"></i>
+            </div>
+            <h4 class="fw-bold">Set Your Investment Preferences</h4>
+            <p class="text-muted mb-4">
+                To receive personalized investment recommendations, please configure your investment preferences.<br>
+                This helps us match you with opportunities that align with your investment goals.
+            </p>
+            <a href="{% url 'investment_preferences' %}" class="btn btn-primary btn-lg rounded-pill px-5">
+                <i class="bi bi-gear me-2"></i>Configure Preferences
+            </a>
+        </div>
+    </div>
+    {% elif matches %}
+    <!-- Matches Found -->
+    <div class="row g-4">
+        {% for match in matches %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm hover-card">
+                <div class="card-body position-relative">
+                    <!-- Match Score Badge -->
+                    <div class="position-absolute top-0 end-0 mt-3 me-3">
+                        <span class="badge rounded-pill fs-6 {% if match.match_percentage >= 80 %}bg-success{% elif match.match_percentage >= 50 %}bg-info{% else %}bg-warning{% endif %}">
+                            {{ match.match_percentage }}% Match
+                        </span>
+                    </div>
+
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="icon-square bg-light text-primary rounded-3 me-3 p-3">
+                            <i class="bi bi-building fs-4"></i>
+                        </div>
+                        <div>
+                            <h5 class="card-title mb-0 fw-bold">{{ match.opportunity.title|truncatechars:30 }}</h5>
+                            <small class="text-muted">{{ match.opportunity.business.business_profile.company_name|default:match.opportunity.business.username }}</small>
+                        </div>
+                    </div>
+
+                    <p class="card-text text-muted mb-3">
+                        {{ match.opportunity.description|truncatechars:100 }}
+                    </p>
+
+                    <!-- Match Breakdown -->
+                    <div class="mb-3">
+                        <small class="text-uppercase text-muted fw-bold d-block mb-2">Match Criteria</small>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% if match.breakdown.industry %}
+                            <span class="badge bg-success-subtle text-success"><i class="bi bi-check-circle me-1"></i>Industry</span>
+                            {% else %}
+                            <span class="badge bg-light text-muted"><i class="bi bi-dash-circle me-1"></i>Industry</span>
+                            {% endif %}
+
+                            {% if match.breakdown.stage %}
+                            <span class="badge bg-success-subtle text-success"><i class="bi bi-check-circle me-1"></i>Stage</span>
+                            {% else %}
+                            <span class="badge bg-light text-muted"><i class="bi bi-dash-circle me-1"></i>Stage</span>
+                            {% endif %}
+
+                            {% if match.breakdown.amount %}
+                            <span class="badge bg-success-subtle text-success"><i class="bi bi-check-circle me-1"></i>Amount</span>
+                            {% else %}
+                            <span class="badge bg-light text-muted"><i class="bi bi-dash-circle me-1"></i>Amount</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center small mb-3">
+                        <div>
+                            <i class="bi bi-tag text-muted me-1"></i>
+                            <span class="text-dark">{{ match.opportunity.industry }}</span>
+                        </div>
+                        <div>
+                            <i class="bi bi-graph-up text-muted me-1"></i>
+                            <span class="text-dark">{{ match.opportunity.stage|title }}</span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center small text-muted mb-3">
+                        <span><i class="bi bi-cash me-1"></i>Min: ${{ match.opportunity.minimum_investment|floatformat:"0g" }}</span>
+                        <span><i class="bi bi-pie-chart me-1"></i>{{ match.opportunity.equity_percentage }}% equity</span>
+                    </div>
+
+                    <div class="progress mb-3" style="height: 8px;">
+                        <div class="progress-bar {% if match.match_percentage >= 80 %}bg-success{% elif match.match_percentage >= 50 %}bg-info{% else %}bg-warning{% endif %}"
+                             role="progressbar"
+                             style="width: {{ match.match_percentage }}%"
+                             aria-valuenow="{{ match.match_percentage }}"
+                             aria-valuemin="0"
+                             aria-valuemax="100"></div>
+                    </div>
+
+                    <div class="d-grid">
+                        <a href="{% url 'marketplace:opportunity_detail' match.opportunity.slug %}" class="btn btn-primary rounded-pill">
+                            <i class="bi bi-eye me-2"></i>View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <!-- No Matches -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5">
+            <div class="mb-3">
+                <i class="bi bi-search fs-1 text-muted"></i>
+            </div>
+            <h4 class="fw-bold">No Matches Found</h4>
+            <p class="text-muted mb-4">
+                We couldn't find opportunities matching your current preferences.<br>
+                Try adjusting your preferences or check back later for new opportunities.
+            </p>
+            <div class="d-flex justify-content-center gap-3">
+                <a href="{% url 'investment_preferences' %}" class="btn btn-outline-primary rounded-pill px-4">
+                    <i class="bi bi-sliders me-2"></i>Adjust Preferences
+                </a>
+                <a href="{% url 'marketplace:browse_opportunities' %}" class="btn btn-primary rounded-pill px-4">
+                    <i class="bi bi-grid me-2"></i>Browse All Opportunities
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.hover-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.hover-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0.5rem 1.5rem rgba(0,0,0,0.15) !important;
+}
+.icon-square {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+}
+.bg-success-subtle {
+    background-color: rgba(25, 135, 84, 0.1) !important;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,561 @@
+{% extends 'base.html' %}
+
+{% block title %}Upload KYC Document - Biashara Bridges{% endblock %}
+
+{% block extra_css %}
+<style>
+    .field-section { display: none; }
+    .field-section.active { display: block; }
+    .required-indicator { color: #dc3545; }
+    .document-guide {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 20px;
+    }
+    .document-guide h6 { color: white; }
+    .field-group {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 15px;
+    }
+    .field-group-title {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 10px;
+        padding-bottom: 5px;
+        border-bottom: 2px solid #dee2e6;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow">
+                <div class="card-header bg-primary">
+                    <h4 class="mb-0 text-white"><i class="bi bi-cloud-upload me-2"></i>Upload KYC Document</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" id="kycUploadForm">
+                        {% csrf_token %}
+
+                        <!-- Step 1: Document Type Selection -->
+                        <div class="field-group">
+                            <div class="field-group-title">
+                                <i class="bi bi-1-circle-fill text-primary me-2"></i>Select Document Type
+                            </div>
+                            <div class="mb-3">
+                                <label for="document_type_select" class="form-label">
+                                    Document Type <span class="required-indicator">*</span>
+                                </label>
+                                {{ form.document_type }}
+                                {% if form.document_type.errors %}
+                                    <div class="text-danger small">{{ form.document_type.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Document-specific guidance -->
+                        <div id="documentGuide" class="document-guide" style="display: none;">
+                            <h6><i class="bi bi-lightbulb me-2"></i>Document Requirements</h6>
+                            <p id="guideText" class="mb-0 small"></p>
+                        </div>
+
+                        <!-- Step 2: Upload File -->
+                        <div class="field-group">
+                            <div class="field-group-title">
+                                <i class="bi bi-2-circle-fill text-primary me-2"></i>Upload Document
+                            </div>
+                            <div class="mb-3">
+                                <label for="{{ form.document_file.id_for_label }}" class="form-label">
+                                    Document File <span class="required-indicator">*</span>
+                                </label>
+                                {{ form.document_file }}
+                                <small class="form-text text-muted">
+                                    <i class="bi bi-file-earmark me-1"></i>
+                                    Accepted: PDF, JPG, PNG, DOC, DOCX (Max 10MB).
+                                    Ensure the document is clear and all text is readable.
+                                </small>
+                                {% if form.document_file.errors %}
+                                    <div class="text-danger small">{{ form.document_file.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Step 3: Document-Specific Fields -->
+                        <div class="field-group" id="documentFieldsSection" style="display: none;">
+                            <div class="field-group-title">
+                                <i class="bi bi-3-circle-fill text-primary me-2"></i>Document Details
+                                <small class="text-muted ms-2">(Enter exactly as shown on document)</small>
+                            </div>
+
+                            <!-- NATIONAL ID FIELDS -->
+                            <div id="national_id_fields" class="field-section">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">ID Number <span class="required-indicator">*</span></label>
+                                        {{ form.id_number }}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Full Name <span class="required-indicator">*</span></label>
+                                        {{ form.full_name }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Date of Birth <span class="required-indicator">*</span></label>
+                                        {{ form.date_of_birth }}
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Gender</label>
+                                        {{ form.gender }}
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Nationality</label>
+                                        {{ form.nationality }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Place of Birth</label>
+                                        {{ form.place_of_birth }}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Issuing Authority</label>
+                                        {{ form.issuing_authority }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Issue Date</label>
+                                        {{ form.issue_date }}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Expiry Date</label>
+                                        {{ form.expiry_date }}
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Address (if on ID)</label>
+                                    {{ form.address }}
+                                </div>
+                            </div>
+
+                            <!-- PASSPORT FIELDS -->
+                            <div id="passport_fields" class="field-section">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Passport Number <span class="required-indicator">*</span></label>
+                                        {{ form.passport_number }}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Nationality</label>
+                                        {{ form.nationality }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Surname <span class="required-indicator">*</span></label>
+                                        {{ form.surname }}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Given Names <span class="required-indicator">*</span></label>
+                                        {{ form.given_names }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Date of Birth <span class="required-indicator">*</span></label>
+                                        {{ form.date_of_birth }}
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Sex</label>
+                                        {{ form.gender }}
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Place of Birth</label>
+                                        {{ form.place_of_birth }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Issue Date</label>
+                                        {{ form.issue_date }}
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Expiry Date <span class="required-indicator">*</span></label>
+                                        {{ form.expiry_date }}
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Issuing Authority</label>
+                                        {{ form.issuing_authority }}
+                                    </div>
+                                </div>
+                                <div class="card bg-light mb-3">
+                                    <div class="card-body py-2">
+                                        <h6 class="card-title small"><i class="bi bi-upc-scan me-2"></i>Machine Readable Zone (MRZ) - Optional</h6>
+                                        <p class="small text-muted mb-2">If visible, enter the two lines at the bottom of the photo page for enhanced verification.</p>
+                                        <div class="mb-2">
+                                            <label class="form-label small">MRZ Line 1</label>
+                                            {{ form.mrz_line1 }}
+                                        </div>
+                                        <div class="mb-0">
+                                            <label class="form-label small">MRZ Line 2</label>
+                                            {{ form.mrz_line2 }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- DRIVER'S LICENSE FIELDS -->
+                            <div id="drivers_license_fields" class="field-section">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">License Number <span class="required-indicator">*</span></label>
+                                        {{ form.license_number }}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Full Name <span class="required-indicator">*</span></label>
+                                        {{ form.full_name }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Date of Birth <span class="required-indicator">*</span></label>
+                                        {{ form.date_of_birth }}
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">License Class</label>
+                                        {{ form.license_class }}
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Issuing Authority</label>
+                                        {{ form.issuing_authority }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Issue Date</label>
+                                        {{ form.issue_date }}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Expiry Date <span class="required-indicator">*</span></label>
+                                        {{ form.expiry_date }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Restrictions</label>
+                                        {{ form.restrictions }}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Endorsements</label>
+                                        {{ form.endorsements }}
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Address</label>
+                                    {{ form.address }}
+                                </div>
+                            </div>
+
+                            <!-- BUSINESS REGISTRATION FIELDS -->
+                            <div id="business_registration_fields" class="field-section">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Registration Number <span class="required-indicator">*</span></label>
+                                        {{ form.registration_number }}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Company Name <span class="required-indicator">*</span></label>
+                                        {{ form.company_name }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Business Type</label>
+                                        {{ form.business_type }}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Registration Date <span class="required-indicator">*</span></label>
+                                        {{ form.registration_date }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Business Activity</label>
+                                        {{ form.business_activity }}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Share Capital</label>
+                                        {{ form.share_capital }}
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Registered Address</label>
+                                    {{ form.address }}
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Directors/Shareholders</label>
+                                    {{ form.directors }}
+                                    <small class="form-text text-muted">List each director on a new line</small>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Issuing Authority</label>
+                                    {{ form.issuing_authority }}
+                                </div>
+                            </div>
+
+                            <!-- TAX CERTIFICATE FIELDS -->
+                            <div id="tax_certificate_fields" class="field-section">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Tax ID Number <span class="required-indicator">*</span></label>
+                                        {{ form.tax_id_number }}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Taxpayer Name <span class="required-indicator">*</span></label>
+                                        {{ form.taxpayer_name }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Tax Type</label>
+                                        {{ form.tax_type }}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Tax Office</label>
+                                        {{ form.tax_office }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Registration Date <span class="required-indicator">*</span></label>
+                                        {{ form.registration_date }}
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Valid From</label>
+                                        {{ form.valid_from }}
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Valid To</label>
+                                        {{ form.valid_to }}
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Issuing Authority</label>
+                                    {{ form.issuing_authority }}
+                                </div>
+                            </div>
+
+                            <!-- PROOF OF ADDRESS FIELDS -->
+                            <div id="proof_of_address_fields" class="field-section">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Account Holder Name <span class="required-indicator">*</span></label>
+                                        {{ form.account_holder_name }}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Service Provider</label>
+                                        {{ form.service_provider }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Utility Type</label>
+                                        {{ form.utility_type }}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Bill Date <span class="required-indicator">*</span></label>
+                                        {{ form.billing_date }}
+                                        <small class="form-text text-muted">Must be within last 3 months</small>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Service Address <span class="required-indicator">*</span></label>
+                                    {{ form.service_address }}
+                                    <small class="form-text text-muted">Enter the full address exactly as shown on the bill</small>
+                                </div>
+                            </div>
+
+                            <!-- BANK STATEMENT FIELDS -->
+                            <div id="bank_statement_fields" class="field-section">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Account Holder Name <span class="required-indicator">*</span></label>
+                                        {{ form.account_holder_name }}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Account Number <span class="required-indicator">*</span></label>
+                                        {{ form.account_number }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Bank Name <span class="required-indicator">*</span></label>
+                                        {{ form.bank_name }}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Branch</label>
+                                        {{ form.branch }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Statement Period From <span class="required-indicator">*</span></label>
+                                        {{ form.statement_period_from }}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Statement Period To</label>
+                                        {{ form.statement_period_to }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Opening Balance</label>
+                                        {{ form.opening_balance }}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Closing Balance</label>
+                                        {{ form.closing_balance }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- OTHER DOCUMENT FIELDS -->
+                            <div id="other_fields" class="field-section">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Document Title <span class="required-indicator">*</span></label>
+                                        {{ form.document_title }}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Document Number</label>
+                                        {{ form.document_number }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Holder Name <span class="required-indicator">*</span></label>
+                                        {{ form.holder_name }}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Issuing Authority</label>
+                                        {{ form.issuing_authority }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Issue Date</label>
+                                        {{ form.issue_date }}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Expiry Date</label>
+                                        {{ form.expiry_date }}
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Notes</label>
+                                    {{ form.notes }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form errors -->
+                        {% if form.errors %}
+                        <div class="alert alert-danger">
+                            <strong><i class="bi bi-exclamation-triangle me-2"></i>Please fix the errors below:</strong>
+                            <ul class="mb-0 mt-2">
+                            {% for field, errors in form.errors.items %}
+                                {% for error in errors %}
+                                <li>{% if field != '__all__' %}<strong>{{ field }}:</strong> {% endif %}{{ error }}</li>
+                                {% endfor %}
+                            {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+
+                        <!-- Submit buttons -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-upload me-2"></i>Upload Document
+                            </button>
+                            <a href="{% url 'kyc:my_documents' %}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left me-2"></i>Back to My Documents
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const documentTypeSelect = document.getElementById('document_type_select');
+    const documentFieldsSection = document.getElementById('documentFieldsSection');
+    const documentGuide = document.getElementById('documentGuide');
+    const guideText = document.getElementById('guideText');
+
+    // Document-specific guidance text
+    const documentGuides = {
+        'national_id': 'Upload a clear photo/scan of both sides of your National ID card. Ensure all text is readable and the photo is visible.',
+        'passport': 'Upload the photo page of your passport. The Machine Readable Zone (MRZ) at the bottom should be clearly visible for faster verification.',
+        'drivers_license': 'Upload both front and back of your driver\'s license. Ensure the license number, photo, and expiry date are clearly visible.',
+        'business_registration': 'Upload your Certificate of Incorporation or Business Registration Certificate. All company details and registration number should be legible.',
+        'tax_certificate': 'Upload your Tax Compliance Certificate or Tax Registration document. The Tax ID number and validity period should be clearly visible.',
+        'proof_of_address': 'Upload a recent utility bill (electricity, water, internet) or council tax statement. The document must be dated within the last 3 months.',
+        'bank_statement': 'Upload a bank statement showing your name, account number, and bank details. Statement should be recent (within 3 months).',
+        'other': 'Upload your document and provide as much detail as possible in the fields below for verification.'
+    };
+
+    function showFieldsForDocumentType(docType) {
+        // Hide all field sections and disable their inputs
+        // (disabled inputs are NOT submitted, preventing hidden empty fields
+        //  from overriding filled visible fields with the same name)
+        document.querySelectorAll('.field-section').forEach(function(section) {
+            section.classList.remove('active');
+            section.querySelectorAll('input, select, textarea').forEach(function(input) {
+                input.disabled = true;
+            });
+        });
+
+        if (docType) {
+            // Show the document fields section
+            documentFieldsSection.style.display = 'block';
+
+            // Show the specific fields for this document type and enable them
+            const fieldSection = document.getElementById(docType + '_fields');
+            if (fieldSection) {
+                fieldSection.classList.add('active');
+                fieldSection.querySelectorAll('input, select, textarea').forEach(function(input) {
+                    input.disabled = false;
+                });
+            }
+
+            // Show and update the guide
+            documentGuide.style.display = 'block';
+            guideText.textContent = documentGuides[docType] || '';
+        } else {
+            documentFieldsSection.style.display = 'none';
+            documentGuide.style.display = 'none';
+        }
+    }
+
+    // Initial state
+    showFieldsForDocumentType(documentTypeSelect.value);
+
+    // Handle document type change
+    documentTypeSelect.addEventListener('change', function() {
+        showFieldsForDocumentType(this.value);
+    });
+});
+</script>
+{% endblock %}

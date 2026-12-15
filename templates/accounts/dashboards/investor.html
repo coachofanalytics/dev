@@ -1,0 +1,265 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% load static %}
+
+{% block title %}Investor Dashboard - Biashara Bridges{% endblock %}
+
+{% block content %}
+<!-- Dashboard Header -->
+<div class="dashboard-header">
+    <h2>
+        <span class="icon-badge stat-icon teal"><i class="bi bi-graph-up-arrow"></i></span>
+        Investor Dashboard
+    </h2>
+    <a href="{% url 'profile' user.username %}" class="btn btn-view-profile">
+        <i class="bi bi-person-fill"></i> View Profile
+    </a>
+</div>
+
+<!-- Welcome Card -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="welcome-card investor-theme">
+            <h4>Welcome back, {{ user.first_name|default:user.username }}! 👋</h4>
+            <p>Explore business opportunities and connect with entrepreneurs looking for investment.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Compliance Status -->
+{% include 'includes/compliance_card.html' %}
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-4 mb-md-0">
+        <div class="stat-card text-center">
+            <div class="stat-icon blue">
+                <i class="bi bi-building-fill"></i>
+            </div>
+            <div class="stat-value">{{ proposal_count }}</div>
+            <div class="stat-label">My Proposals</div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4 mb-md-0">
+        <div class="stat-card text-center">
+            <div class="stat-icon orange">
+                <i class="bi bi-bookmark-star-fill"></i>
+            </div>
+            <div class="stat-value">{{ saved_count }}</div>
+            <div class="stat-label">Saved Items</div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="stat-card text-center">
+            <div class="stat-icon cyan">
+                <i class="bi bi-chat-dots-fill"></i>
+            </div>
+            <div class="stat-value">{{ conversation_count }}</div>
+            <div class="stat-label">Conversations</div>
+        </div>
+    </div>
+</div>
+
+<!-- Recommended Opportunities -->
+<div class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Recommended for You</h5>
+        <a href="{% url 'marketplace:investor_matches' %}" class="text-decoration-none small">View All Matches</a>
+    </div>
+
+    <div class="row g-4">
+        {% for match in matches %}
+        <div class="col-md-6 col-lg-4">
+            {% include 'includes/match_card.html' with match=match %}
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center py-5">
+                    <div class="mb-3">
+                        <i class="bi bi-sliders fs-1 text-muted"></i>
+                    </div>
+                    <h6 class="fw-bold">No matches found yet</h6>
+                    <p class="text-muted small mb-3">Refine your investment preferences to get personalized
+                        recommendations.</p>
+                    <a href="{% url 'investment_preferences' %}" class="btn btn-primary btn-sm rounded-pill px-4">
+                        Update Preferences
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Quick Actions & Recent Activity -->
+<div class="row mb-4">
+    <div class="col-md-6 mb-4 mb-md-0">
+        <div class="modern-card">
+            <div class="card-header blue-header">
+                <span class="header-icon"><i class="bi bi-lightning-fill"></i></span>
+                <h5>Quick Actions</h5>
+            </div>
+            <div class="quick-action-list">
+                <a href="{% url 'marketplace:browse_businesses' %}" class="quick-action-item">
+                    <span class="action-icon"><i class="bi bi-search"></i></span>
+                    <span>Browse Businesses</span>
+                </a>
+                <a href="{% url 'investment_preferences' %}" class="quick-action-item">
+                    <span class="action-icon"><i class="bi bi-sliders"></i></span>
+                    <span>Set Investment Preferences</span>
+                </a>
+                <a href="{% url 'marketplace:browse_opportunities' %}" class="quick-action-item">
+                    <span class="action-icon"><i class="bi bi-graph-up"></i></span>
+                    <span>Browse Opportunities</span>
+                </a>
+                <a href="{% url 'profile' user.username %}" class="quick-action-item">
+                    <span class="action-icon"><i class="bi bi-pencil-fill"></i></span>
+                    <span>Update Profile</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="modern-card">
+            <div class="card-header">
+                <span class="header-icon"><i class="bi bi-clock-history"></i></span>
+                <h5>Recent Activity</h5>
+            </div>
+            <div class="card-body">
+                {% include "includes/recent_activity.html" %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="row mb-4">
+    <div class="col-md-6 mb-4 mb-md-0">
+        <div class="modern-card h-100">
+            <div class="card-header blue-header">
+                <span class="header-icon"><i class="bi bi-pie-chart-fill"></i></span>
+                <h5>Asset Allocation</h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container" style="position: relative; height: 300px;">
+                    <canvas id="allocationChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="modern-card h-100">
+            <div class="card-header green-header">
+                <span class="header-icon"><i class="bi bi-graph-up"></i></span>
+                <h5>ROI Growth Projection</h5>
+            </div>
+            <div class="card-body">
+                <p class="small text-muted">An example that assumes 20% growth a year. It is not a forecast, and returns are not guaranteed.</p>
+                <div class="chart-container" style="position: relative; height: 300px;">
+                    <canvas id="roiChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Financial Insights & Reports -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="modern-card">
+            <div class="card-header blue-header d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="header-icon"><i class="bi bi-file-earmark-bar-graph-fill"></i></span>
+                    <h5 class="d-inline">Financial Insights & Reports</h5>
+                </div>
+                <a href="{% url 'payments:roi_dashboard' %}" class="btn btn-sm btn-outline-light">
+                    <i class="bi bi-graph-up-arrow"></i> ROI Dashboard
+                </a>
+            </div>
+            <div class="card-body">
+                <form method="get" action="" class="row g-3 align-items-end mb-3">
+                    <div class="col-md-4">
+                        <label for="start_date" class="form-label fw-semibold">From</label>
+                        <input type="date" id="start_date" name="start_date" class="form-control"
+                               value="{{ request.GET.start_date|default:'' }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="end_date" class="form-label fw-semibold">To</label>
+                        <input type="date" id="end_date" name="end_date" class="form-control"
+                               value="{{ request.GET.end_date|default:'' }}">
+                    </div>
+                    <div class="col-md-4 d-flex gap-2">
+                        <a id="exportCsvBtn" href="{% url 'payments:export_financial_report' 'csv' %}" class="btn btn-outline-success">
+                            <i class="bi bi-file-earmark-spreadsheet"></i> Export CSV
+                        </a>
+                        <a id="exportPdfBtn" href="{% url 'payments:export_financial_report' 'pdf' %}" class="btn btn-outline-danger">
+                            <i class="bi bi-file-earmark-pdf"></i> Export PDF
+                        </a>
+                    </div>
+                </form>
+                <small class="text-muted">Select a date range then click Export. Leave blank to export all records.</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Update export links with date range params
+document.addEventListener('DOMContentLoaded', function() {
+    const startDate = document.getElementById('start_date');
+    const endDate = document.getElementById('end_date');
+    const csvBtn = document.getElementById('exportCsvBtn');
+    const pdfBtn = document.getElementById('exportPdfBtn');
+
+    const csvBase = csvBtn.href;
+    const pdfBase = pdfBtn.href;
+
+    function updateLinks() {
+        let params = '';
+        if (startDate.value) params += '?start_date=' + startDate.value;
+        if (endDate.value) params += (params ? '&' : '?') + 'end_date=' + endDate.value;
+        csvBtn.href = csvBase + params;
+        pdfBtn.href = pdfBase + params;
+    }
+
+    startDate.addEventListener('change', updateLinks);
+    endDate.addEventListener('change', updateLinks);
+});
+</script>
+
+<!-- Featured Investment Opportunities -->
+<div class="row">
+    <div class="col-12">
+        <div class="modern-card">
+            <div class="card-header green-header">
+                <span class="header-icon"><i class="bi bi-briefcase-fill"></i></span>
+                <h5>Latest Investment Opportunities</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    {% for item in latest_offers %}
+                    <li class="mb-3"><a href="{{ item.get_absolute_url }}" class="fw-bold">{{ item.title }}</a><br><small class="text-muted">{{ item.get_industry_display }}, seeking ${{ item.amount_seeking|floatformat:"0g" }} for {{ item.equity_percentage }}%</small></li>
+                    {% empty %}
+                    <li class="text-muted">No open offers at the moment.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden Data for Charts -->
+{{ allocation_labels|json_script:"allocationLabels" }}
+{{ allocation_data|json_script:"allocationData" }}
+{{ roi_labels|json_script:"roiLabels" }}
+{{ roi_projected_data|json_script:"roiProjectedData" }}
+{{ roi_invested_data|json_script:"roiInvestedData" }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" integrity="sha384-e6nUZLBkQ86NJ6TVVKAeSaK8jWa3NhkYWZFomE39AvDbQWeie9PlQqM3pmYW5d1g" crossorigin="anonymous"></script>
+<script src="{% static 'js/charts/investor_charts.js' %}"></script>
+{% endblock %}

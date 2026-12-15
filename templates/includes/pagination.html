@@ -1,0 +1,14 @@
+{# Needs page_obj and other_filters (the query string without "page"). #}
+{% if page_obj.has_other_pages %}
+<nav aria-label="Pages">
+    <ul class="pagination justify-content-center mb-0">
+        {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if other_filters %}&amp;{{ other_filters }}{% endif %}">Previous</a></li>
+        {% endif %}
+        <li class="page-item active" aria-current="page"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if other_filters %}&amp;{{ other_filters }}{% endif %}">Next</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}

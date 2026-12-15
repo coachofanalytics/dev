@@ -1,0 +1,6 @@
+# Known vulnerabilities accepted TEMPORARILY, one ID per line, with the package, version and reason as a comment.
+# The dependency audit skips these IDs so it only fails (and emails) when a NEW issue appears; the uploaded
+# pip-audit-report.json still lists them on every run. Remove each entry as soon as its package is upgraded.
+#
+# History: 77 IDs were listed on 2026-11-17 (PR #1) and all were removed by the Django 5.2 upgrade (PR #2).
+# The list is empty: every known issue in requirements.txt is fixed.

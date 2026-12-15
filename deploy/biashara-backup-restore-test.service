@@ -1,0 +1,6 @@
+[Unit]
+Description=Weekly proof that the Biashara Bridges backup can be restored
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/biashara-backup restore-test

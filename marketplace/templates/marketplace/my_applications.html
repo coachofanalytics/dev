@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}My Applications - Biashara Bridges{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <h1 class="h2 mb-0">My Applications</h1>
+        <a href="{% url 'marketplace:browse_jobs' %}" class="btn btn-primary">Browse jobs</a>
+    </div>
+    {% for application in applications %}
+    <div class="card mb-3">
+        <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h2 class="h5 mb-1"><a href="{{ application.job.get_absolute_url }}">{{ application.job.title }}</a></h2>
+                <div class="text-muted small">{{ application.job.business.business_profile.company_name|default:application.job.business.username }} &middot; sent {{ application.applied_at|date:"j F Y" }}</div>
+            </div>
+            <div class="text-end">
+                <span class="badge bg-{% if application.status == 'rejected' %}secondary{% elif application.status == 'offered' %}success{% else %}primary{% endif %}">{{ application.get_status_display }}</span>
+                <div class="small mt-1"><a href="{{ application.resume.url }}">Your CV</a></div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="alert alert-info">You have not applied for a job yet.</div>
+    {% endfor %}
+</div>
+{% endblock %}

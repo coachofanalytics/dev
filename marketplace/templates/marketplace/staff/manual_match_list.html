@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Manual Matches</h2>
+        <a href="{% url 'marketplace:manual_match_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Create Manual Match
+        </a>
+    </div>
+
+    <!-- Filter Form -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-6">
+                    <input type="text" name="investor" class="form-control"
+                           placeholder="Filter by investor username"
+                           value="{{ request.GET.investor }}">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-secondary w-100">Filter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Matches Table -->
+    <div class="card shadow">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Investor</th>
+                            <th>Opportunity</th>
+                            <th>Business</th>
+                            <th>Match Score</th>
+                            <th>Created</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for match in matches %}
+                        <tr>
+                            <td>{{ match.investor.username }}</td>
+                            <td>{{ match.opportunity.title }}</td>
+                            <td>{{ match.opportunity.business.username }}</td>
+                            <td>{{ match.match_score }}</td>
+                            <td>{{ match.created_at|date:"Y-m-d H:i" }}</td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#notesModal{{ match.id }}">View</button>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">No manual matches found</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Notes Modals (outside table to prevent flickering) -->
+{% for match in matches %}
+<div class="modal fade" id="notesModal{{ match.id }}" tabindex="-1" aria-labelledby="notesModalLabel{{ match.id }}" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="notesModalLabel{{ match.id }}">Admin Notes - {{ match.investor.username }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>{{ match.admin_notes|default:"No notes provided." }}</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

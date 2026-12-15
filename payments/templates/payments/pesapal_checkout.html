@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout - Biashara Bridges{% endblock %}
+
+{% block extra_css %}
+<style>
+    .checkout-wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+    .checkout-summary {
+        display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+        gap: 12px; background: #fff; border-radius: 12px; padding: 18px 22px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); margin-bottom: 16px;
+    }
+    .checkout-summary .label { color: #59626a; font-size: 14px; }
+    .checkout-summary .amount { font-size: 26px; font-weight: 700; color: #333; }
+    .checkout-frame-card {
+        position: relative; background: #fff; border-radius: 12px; overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); min-height: 640px;
+    }
+    .checkout-frame-card iframe { display: block; width: 100%; height: 720px; border: 0; }
+    .checkout-loading {
+        position: absolute; inset: 0; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 12px; background: #fff; color: #59626a;
+    }
+    .checkout-loading[hidden] { display: none; }
+    .checkout-foot { display: flex; justify-content: space-between; align-items: center;
+        flex-wrap: wrap; gap: 8px; margin-top: 14px; font-size: 14px; color: #59626a; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="checkout-wrap">
+    <div class="checkout-summary">
+        <div>
+            <div class="label">
+                {% if purpose == "deposit" %}Wallet top-up{% else %}{{ plan_name|default:"Subscription" }}{% endif %}
+            </div>
+            <div class="amount">{{ transaction.currency }} {{ transaction.amount }}</div>
+        </div>
+        <div class="text-end">
+            <div class="label">Your Payment Method</div>
+            <div><strong>📲 Sayari Pesapal</strong></div>
+        </div>
+    </div>
+
+    <div class="checkout-frame-card">
+        <div class="checkout-loading" id="checkout-loading">
+            <div class="spinner-border text-primary" role="status" aria-hidden="true"></div>
+            <div>Loading secure payment form...</div>
+        </div>
+        <iframe id="pesapal-frame"
+                src="{{ payment_url }}"
+                title="Sayari Pesapal secure payment form"
+                allow="payment"></iframe>
+    </div>
+
+    <div class="checkout-foot">
+        <span>Reference <code>{{ transaction.transaction_id }}</code></span>
+        <a href="{{ cancel_url }}" class="btn btn-outline-secondary btn-sm">Cancel and go back</a>
+    </div>
+    {% if transaction.pesapal_expires_at %}
+    <p class="text-muted small mt-2 mb-0">
+        Not ready to pay? You can come back to this payment from your wallet. If it isn't
+        completed, it will be cancelled automatically in {{ transaction.pesapal_expires_at|timeuntil }}.
+    </p>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    const frame = document.getElementById('pesapal-frame');
+    frame.addEventListener('load', function () {
+        document.getElementById('checkout-loading').hidden = true;
+    });
+
+    // Pesapal sends the browser to our return page when payment finishes, but
+    // browsers may block that hop out of the embedded form. So we also ask our
+    // server (which re-checks with Pesapal) and move on once it is confirmed.
+    // A failed attempt is ignored here: the customer can retry inside the form.
+    const checkUrl = "{% url 'payments:pesapal_status_json' transaction.transaction_id %}";
+    const statusUrl = "{% url 'payments:pesapal_status' transaction.transaction_id %}";
+    let polls = 0;
+    const maxPolls = 200; // about 20 minutes at 6s
+
+    async function poll() {
+        polls += 1;
+        try {
+            const res = await fetch(checkUrl, {headers: {'Accept': 'application/json'}});
+            if (res.ok) {
+                const data = await res.json();
+                if (data.status === 'completed') {
+                    window.location.href = statusUrl;
+                    return;
+                }
+            }
+        } catch (e) { /* network blip: keep polling */ }
+        if (polls < maxPolls) {
+            setTimeout(poll, 6000);
+        }
+    }
+    setTimeout(poll, 6000);
+})();
+</script>
+{% endblock %}

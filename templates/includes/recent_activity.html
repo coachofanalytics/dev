@@ -1,0 +1,9 @@
+{% if activity %}
+<ul class="list-unstyled mb-0">
+    {% for event in activity %}
+    <li class="mb-2 d-flex justify-content-between gap-3"><a href="{{ event.url }}" class="text-decoration-none">{{ event.text }}</a><small class="text-muted text-nowrap">{{ event.when|date:"j M" }}</small></li>
+    {% endfor %}
+</ul>
+{% else %}
+<div class="empty-state"><div class="empty-icon"><i class="bi bi-inbox-fill"></i></div><p>No activity yet.</p></div>
+{% endif %}

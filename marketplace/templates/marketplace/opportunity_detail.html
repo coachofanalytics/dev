@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}{{ opportunity.title }} – Investment Opportunity – Biashara Bridges{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row g-4">
+        <!-- Main content -->
+        <div class="col-lg-8">
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'marketplace:browse_opportunities' %}">Opportunities</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ opportunity.title }}</li>
+                </ol>
+            </nav>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                        <h1 class="h2 fw-bold mb-0">{{ opportunity.title }}</h1>
+                        <span class="badge
+                            {% if opportunity.status == 'open' %}bg-success
+                            {% elif opportunity.status == 'closed' %}bg-secondary
+                            {% else %}bg-warning text-dark{% endif %} fs-6">
+                            {{ opportunity.get_status_display }}
+                        </span>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        <span class="badge bg-primary bg-opacity-10 text-primary">{{ opportunity.industry }}</span>
+                        <span class="badge bg-info bg-opacity-10 text-info">{{ opportunity.get_investment_type_display }}</span>
+                        <span class="badge bg-secondary bg-opacity-10 text-secondary">{{ opportunity.get_stage_display }}</span>
+                    </div>
+
+                    <p class="lead">{{ opportunity.description }}</p>
+                </div>
+            </div>
+
+            <!-- Key Terms -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white fw-bold py-3">
+                    <i class="bi bi-cash-stack text-success me-2"></i>Investment Terms
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <div class="p-3 bg-light rounded-3">
+                                <div class="small text-muted">Total Seeking</div>
+                                <div class="fs-4 fw-bold text-success">${{ opportunity.amount_seeking|intcomma }}</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-3 bg-light rounded-3">
+                                <div class="small text-muted">Minimum Investment</div>
+                                <div class="fs-4 fw-bold">${{ opportunity.minimum_investment|intcomma }}</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-3 bg-light rounded-3">
+                                <div class="small text-muted">Equity Offered</div>
+                                <div class="fs-4 fw-bold">{{ opportunity.equity_percentage }}%</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-3 bg-light rounded-3">
+                                <div class="small text-muted">Investment Type</div>
+                                <div class="fs-5 fw-semibold">{{ opportunity.get_investment_type_display }}</div>
+                            </div>
+                        </div>
+                        {% if opportunity.deadline %}
+                        <div class="col-sm-6">
+                            <div class="p-3 bg-light rounded-3">
+                                <div class="small text-muted">Deadline</div>
+                                <div class="fs-5 fw-semibold">{{ opportunity.deadline }}</div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Action card -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3">Interested in this opportunity?</h6>
+
+                    {% if user.is_authenticated %}
+                        {% if is_owner %}
+                        <a href="{% url 'marketplace:my_opportunities' %}" class="btn btn-primary w-100 fw-bold mb-2">Manage my offers</a>
+                        {% else %}
+                        {% if opportunity.is_accepting and opportunity.amount_remaining > 0 %}
+                        <a href="{% url 'marketplace:initiate_investment' opportunity.slug %}"
+                           class="btn btn-success w-100 fw-bold mb-2">
+                            <i class="bi bi-graph-up-arrow me-1"></i> Invest Now
+                        </a>
+                        {% else %}
+                        <div class="alert alert-secondary">This offer no longer accepts investments.</div>
+                        {% endif %}
+                        <a href="{% url 'messaging:new_conversation' opportunity.business.username %}?subject=Investment inquiry: {{ opportunity.title|urlencode }}"
+                           class="btn btn-outline-primary w-100 fw-bold mb-2">
+                            <i class="bi bi-chat-dots-fill me-1"></i> Message Business
+                        </a>
+                        {% include "includes/save_button.html" with save_type="investmentopportunity" save_id=opportunity.pk %}
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary w-100 mb-2">
+                            <i class="bi bi-box-arrow-in-right me-1"></i> Login to Invest
+                        </a>
+                    {% endif %}
+
+                    <a href="{% url 'marketplace:browse_opportunities' %}" class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Opportunities
+                    </a>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between text-muted small mb-2">
+                        <span><i class="bi bi-eye me-1"></i>Views</span>
+                        <span class="fw-semibold text-dark">{{ opportunity.views }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted small">
+                        <span><i class="bi bi-bookmark me-1"></i>Saves</span>
+                        <span class="fw-semibold text-dark">{{ opportunity.saves }}</span>
+                    </div>
+                    {% if opportunity.created_at %}
+                    <hr class="my-2">
+                    <div class="text-muted small">
+                        <i class="bi bi-calendar me-1"></i>Posted {{ opportunity.created_at|naturaltime }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

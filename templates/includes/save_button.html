@@ -1,0 +1,22 @@
+{# Save or remove a bookmark. Needs save_type, save_id and is_saved. #}
+<button type="button" class="{{ save_class|default:'btn btn-outline-secondary w-100 fw-bold mb-2' }}" id="saveButton" aria-pressed="{{ is_saved|yesno:'true,false' }}">
+    <i class="bi {{ is_saved|yesno:'bi-bookmark-fill,bi-bookmark' }} me-1"></i><span>{{ is_saved|yesno:'Saved,Save' }}</span>
+</button>
+<div id="saveError" class="text-danger small" role="alert" hidden>This could not be saved. Please try again.</div>
+<script>
+    document.getElementById('saveButton').addEventListener('click', function () {
+        const button = this, error = document.getElementById('saveError');
+        button.disabled = true;
+        error.hidden = true;
+        fetch('{% url "marketplace:save_item" %}', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRFToken': '{{ csrf_token }}'},
+            body: 'content_type={{ save_type }}&object_id={{ save_id }}'
+        }).then(response => response.json()).then(data => {
+            if (!data.success) throw new Error(data.message);
+            button.setAttribute('aria-pressed', data.saved);
+            button.querySelector('i').className = 'bi me-1 ' + (data.saved ? 'bi-bookmark-fill' : 'bi-bookmark');
+            button.querySelector('span').textContent = data.saved ? 'Saved' : 'Save';
+        }).catch(() => { error.hidden = false; }).finally(() => { button.disabled = false; });
+    });
+</script>

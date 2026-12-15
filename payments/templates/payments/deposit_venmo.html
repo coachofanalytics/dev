@@ -1,0 +1,385 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Deposit with Venmo - Biashara Bridges{% endblock %}
+
+{% block extra_css %}
+<style>
+    .payment-container {
+        max-width: 500px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .payment-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .payment-header h1 {
+        font-size: 28px;
+        font-weight: bold;
+        margin-bottom: 10px;
+        color: #333;
+    }
+
+    .payment-header p {
+        color: #59626a;
+        font-size: 16px;
+    }
+
+    .venmo-logo {
+        font-size: 64px;
+        margin-bottom: 15px;
+    }
+
+    .payment-card {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        margin-bottom: 20px;
+    }
+
+    .amount-summary {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 25px;
+        text-align: center;
+    }
+
+    .amount-label {
+        font-size: 13px;
+        color: #59626a;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 8px;
+    }
+
+    .amount-display {
+        font-size: 32px;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 5px;
+    }
+
+    .security-badges {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        margin: 15px 0;
+        padding: 15px 0;
+        border-top: 1px solid #dee2e6;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .security-badge {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: #008CFF;
+    }
+
+    .form-section {
+        margin-bottom: 25px;
+    }
+
+    .form-section-title {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: #333;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    #dropin-container {
+        min-height: 200px;
+    }
+
+    .info-box {
+        background: #e7f3ff;
+        border-left: 4px solid #008CFF;
+        border-radius: 6px;
+        padding: 15px;
+        margin-top: 20px;
+        color: #0c5460;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .info-box strong {
+        display: block;
+        margin-bottom: 8px;
+        color: #0066CC;
+    }
+
+    .button-group {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .btn-submit {
+        flex: 1;
+        padding: 14px;
+        font-size: 16px;
+        font-weight: 600;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .btn-submit.primary {
+        background: #008CFF;
+        color: white;
+    }
+
+    .btn-submit.primary:hover:not(:disabled) {
+        background: #0073E6;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 140, 255, 0.4);
+    }
+
+    .btn-submit:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .btn-submit.secondary {
+        background: white;
+        color: #008CFF;
+        border: 2px solid #008CFF;
+    }
+
+    .payment-processing {
+        display: none;
+        text-align: center;
+        padding: 40px 20px;
+    }
+
+    .payment-processing.show {
+        display: block;
+    }
+
+    .spinner-border {
+        width: 50px;
+        height: 50px;
+        color: #008CFF;
+        margin-bottom: 20px;
+    }
+
+    .processing-text {
+        font-size: 16px;
+        color: #59626a;
+        margin-bottom: 10px;
+    }
+
+    .error-message {
+        color: #dc3545;
+        font-size: 13px;
+        margin-top: 8px;
+        display: none;
+    }
+
+    .error-message.show {
+        display: block;
+    }
+
+    .alert-container {
+        margin-bottom: 25px;
+    }
+
+    .back-button {
+        margin-bottom: 20px;
+    }
+
+    .unavailable-notice {
+        background: #fff3cd;
+        border: 1px solid #ffc107;
+        border-radius: 8px;
+        padding: 20px;
+        text-align: center;
+        color: #856404;
+    }
+
+    .unavailable-notice h5 {
+        margin-bottom: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="back-button">
+        <a href="{% url 'payments:deposit_initiate' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> Change Payment Method
+        </a>
+    </div>
+
+    <div class="payment-container">
+        <div class="payment-header">
+            <div class="venmo-logo">💙</div>
+            <h1>Venmo Deposit</h1>
+            <p>Secure payment powered by Braintree</p>
+        </div>
+
+        <div class="payment-card">
+            <!-- Amount Summary -->
+            <div class="amount-summary">
+                <div class="amount-label">Deposit Amount</div>
+                <div class="amount-display">${{ amount|floatformat:"2g" }} USD</div>
+            </div>
+
+            <!-- Security Badges -->
+            <div class="security-badges">
+                <div class="security-badge">
+                    <i class="bi bi-shield-check"></i>
+                    <span>Secure</span>
+                </div>
+                <div class="security-badge">
+                    <i class="bi bi-lock-fill"></i>
+                    <span>Encrypted</span>
+                </div>
+                <div class="security-badge">
+                    <i class="bi bi-credit-card"></i>
+                    <span>Braintree</span>
+                </div>
+            </div>
+
+            {% if client_token %}
+            <!-- Payment Form -->
+            <form id="venmoForm" method="post" action="{% url 'payments:deposit_venmo' %}">
+                {% csrf_token %}
+                <input type="hidden" id="payment_method_nonce" name="payment_method_nonce" value="">
+
+                <div class="form-section">
+                    <h6 class="form-section-title">Payment Method</h6>
+                    <div id="dropin-container"></div>
+                    <div class="error-message" id="paymentError"></div>
+                </div>
+
+                <!-- Terms -->
+                <div class="form-section">
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="termsCheck" required>
+                        <label class="form-check-label" for="termsCheck">
+                            I agree to the <a href="#" target="_blank">payment terms</a> and confirm this transaction
+                        </label>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <strong>Venmo Payment</strong>
+                    Pay securely using your Venmo account or credit/debit card. Your payment information is handled by Braintree, a PayPal service.
+                </div>
+
+                <!-- Submit Buttons -->
+                <div class="button-group">
+                    <button type="submit" class="btn-submit primary" id="submitBtn" disabled>
+                        <i class="bi bi-credit-card"></i> Pay ${{ amount|floatformat:"2g" }}
+                    </button>
+                    <a href="{% url 'payments:deposit_initiate' %}" class="btn-submit secondary">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+
+            <!-- Processing State -->
+            <div class="payment-processing" id="processingDiv">
+                <div class="spinner-border" role="status">
+                    <span class="visually-hidden">Processing...</span>
+                </div>
+                <div class="processing-text">Processing Your Payment</div>
+            </div>
+
+            {% else %}
+            <!-- Gateway Not Configured -->
+            <div class="unavailable-notice">
+                <h5>Venmo Payments Unavailable</h5>
+                <p>Venmo payment is not currently configured. Please choose another payment method.</p>
+                <a href="{% url 'payments:deposit_initiate' %}" class="btn btn-warning mt-2">
+                    Choose Another Method
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if client_token %}
+<script src="https://js.braintreegateway.com/web/dropin/1.33.7/js/dropin.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('venmoForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const processingDiv = document.getElementById('processingDiv');
+    const paymentError = document.getElementById('paymentError');
+    const termsCheck = document.getElementById('termsCheck');
+    let dropinInstance = null;
+
+    braintree.dropin.create({
+        authorization: '{{ client_token }}',
+        container: '#dropin-container',
+        venmo: {
+            allowDesktop: true,
+            paymentMethodUsage: 'multi_use'
+        },
+        card: {
+            cardholderName: {
+                required: true
+            }
+        }
+    }, function(createErr, instance) {
+        if (createErr) {
+            paymentError.textContent = 'Error initializing payment: ' + createErr.message;
+            paymentError.classList.add('show');
+            return;
+        }
+
+        dropinInstance = instance;
+        submitBtn.disabled = false;
+    });
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        if (!termsCheck.checked) {
+            alert('Please accept the payment terms');
+            return;
+        }
+
+        if (!dropinInstance) {
+            paymentError.textContent = 'Payment system not ready. Please wait or refresh the page.';
+            paymentError.classList.add('show');
+            return;
+        }
+
+        submitBtn.disabled = true;
+        processingDiv.classList.add('show');
+        document.querySelector('.form-section').style.display = 'none';
+
+        dropinInstance.requestPaymentMethod(function(requestErr, payload) {
+            if (requestErr) {
+                paymentError.textContent = 'Error: ' + requestErr.message;
+                paymentError.classList.add('show');
+                submitBtn.disabled = false;
+                processingDiv.classList.remove('show');
+                document.querySelector('.form-section').style.display = 'block';
+                return;
+            }
+
+            document.getElementById('payment_method_nonce').value = payload.nonce;
+            form.submit();
+        });
+    });
+});
+</script>
+{% endif %}
+{% endblock %}

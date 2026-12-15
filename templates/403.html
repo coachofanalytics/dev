@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Access Denied - Biashara Bridges{% endblock %}
+{% block meta_description %}You don't have permission to access this page.{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-5 text-center">
+                    <div class="mb-4">
+                        <i class="bi bi-shield-lock display-1 text-danger"></i>
+                    </div>
+                    <h1 class="display-1 fw-bold mb-0 text-danger" style="letter-spacing: -2px;">403</h1>
+                    <h2 class="h3 mb-3 text-muted">Access Denied</h2>
+                    <p class="mb-4">
+                        You don't have permission to view this page.
+                        {% if not user.is_authenticated %}
+                            Signing in may give you access.
+                        {% else %}
+                            If you believe this is an error, please contact support.
+                        {% endif %}
+                    </p>
+
+                    {% if exception %}
+                    <div class="alert alert-light small text-muted mb-4">
+                        <i class="bi bi-info-circle"></i> {{ exception }}
+                    </div>
+                    {% endif %}
+
+                    <div class="d-flex flex-wrap gap-2 justify-content-center">
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'dashboard' %}" class="btn btn-primary">
+                                <i class="bi bi-speedometer2"></i> My Dashboard
+                            </a>
+                        {% else %}
+                            <a href="{% url 'login' %}" class="btn btn-primary">
+                                <i class="bi bi-box-arrow-in-right"></i> Sign In
+                            </a>
+                        {% endif %}
+                        <a href="{% url 'core:landing' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-house"></i> Home
+                        </a>
+                        <a href="{% url 'core:contact' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-envelope"></i> Contact
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

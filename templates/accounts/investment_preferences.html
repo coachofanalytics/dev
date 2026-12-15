@@ -1,0 +1,348 @@
+{% extends 'base.html' %}
+
+{% block title %}Investment Preferences - Biashara Bridges{% endblock %}
+
+{% block extra_css %}
+<style>
+    .preferences-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px 0;
+        margin-bottom: 30px;
+    }
+
+    .preferences-header h1 {
+        font-size: 32px;
+        font-weight: bold;
+        margin: 0;
+    }
+
+    .preferences-header p {
+        margin: 10px 0 0 0;
+        opacity: 0.9;
+        font-size: 16px;
+    }
+
+    .preferences-card {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        margin-bottom: 30px;
+    }
+
+    .section-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #667eea;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .section-title i {
+        color: #4a5bd0;
+    }
+
+    .form-label {
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #333;
+    }
+
+    .form-control, .form-select {
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 14px;
+        transition: border-color 0.3s;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.15);
+    }
+
+    .checkbox-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 10px;
+    }
+
+    .checkbox-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        background: #f8f9fa;
+        border-radius: 6px;
+        transition: background 0.2s;
+    }
+
+    .checkbox-item:hover {
+        background: #e9ecef;
+    }
+
+    .checkbox-item input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+    }
+
+    .checkbox-item label {
+        margin: 0;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    .btn-save {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+        padding: 12px 30px;
+        font-size: 16px;
+        font-weight: 600;
+        border-radius: 8px;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-save:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+
+    .help-text {
+        font-size: 12px;
+        color: #59626a;
+        margin-top: 5px;
+    }
+
+    .alert-container {
+        margin-bottom: 25px;
+    }
+
+    .back-button {
+        margin-bottom: 15px;
+    }
+
+    .form-check-inline-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 8px;
+    }
+
+    .form-check-inline-grid .form-check {
+        background: #f8f9fa;
+        padding: 10px 15px;
+        border-radius: 6px;
+        margin: 0;
+    }
+
+    .form-check-inline-grid .form-check:hover {
+        background: #e9ecef;
+    }
+
+    .notification-section {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="preferences-header">
+    <div class="container-fluid">
+        <div class="back-button">
+            <a href="{% url 'investor_dashboard' %}" class="btn btn-light btn-sm">
+                <i class="bi bi-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+        <h1><i class="bi bi-sliders"></i> Investment Preferences</h1>
+        <p>Define your investment criteria to receive personalized opportunities</p>
+    </div>
+</div>
+
+<div class="container-fluid py-4">
+
+    {% if is_new %}
+    <div class="alert alert-info mb-4">
+        <i class="bi bi-info-circle"></i>
+        <strong>Welcome!</strong> Set up your investment preferences to receive personalized investment opportunities that match your criteria.
+    </div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        <!-- Investment Criteria -->
+        <div class="preferences-card">
+            <h5 class="section-title">
+                <i class="bi bi-graph-up-arrow"></i>
+                Investment Criteria
+            </h5>
+
+            <div class="row mb-4">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Investment Size Range</label>
+                    {{ form.investment_size }}
+                    <div class="help-text">Select your typical investment amount range</div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Risk Tolerance</label>
+                    {{ form.risk_tolerance }}
+                    <div class="help-text">Your comfort level with investment risk</div>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">Preferred Industries</label>
+                <div class="form-check-inline-grid">
+                    {% for choice in form.preferred_industries_list %}
+                    <div class="form-check">
+                        {{ choice.tag }}
+                        <label class="form-check-label" for="{{ choice.id_for_label }}">
+                            {{ choice.choice_label }}
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="help-text">Select industries you're interested in investing</div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Preferred Investment Stages</label>
+                <div class="form-check-inline-grid">
+                    {% for choice in form.preferred_stages_list %}
+                    <div class="form-check">
+                        {{ choice.tag }}
+                        <label class="form-check-label" for="{{ choice.id_for_label }}">
+                            {{ choice.choice_label }}
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="help-text">Select business stages you prefer to invest in</div>
+            </div>
+        </div>
+
+        <!-- Geographic Preferences -->
+        <div class="preferences-card">
+            <h5 class="section-title">
+                <i class="bi bi-globe-americas"></i>
+                Geographic Preferences
+            </h5>
+
+            <div class="mb-4">
+                <label class="form-label">Preferred Regions</label>
+                <div class="form-check-inline-grid">
+                    {% for choice in form.preferred_regions_list %}
+                    <div class="form-check">
+                        {{ choice.tag }}
+                        <label class="form-check-label" for="{{ choice.id_for_label }}">
+                            {{ choice.choice_label }}
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="help-text">Select regions where you'd like to invest</div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Specific Countries (Optional)</label>
+                {{ form.preferred_countries }}
+                <div class="help-text">Enter specific countries separated by commas (e.g., Kenya, Nigeria, South Africa)</div>
+            </div>
+        </div>
+
+        <!-- Investment Goals -->
+        <div class="preferences-card">
+            <h5 class="section-title">
+                <i class="bi bi-bullseye"></i>
+                Investment Goals
+            </h5>
+
+            <div class="row mb-3">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Expected ROI</label>
+                    {{ form.expected_roi }}
+                    <div class="help-text">e.g., 15-25% annually</div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Investment Horizon</label>
+                    {{ form.investment_horizon }}
+                    <div class="help-text">e.g., 3-5 years</div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Involvement Level</label>
+                    {{ form.involvement_level }}
+                    <div class="help-text">How hands-on do you want to be?</div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Additional Notes</label>
+                {{ form.additional_notes }}
+                <div class="help-text">Any specific requirements or preferences not covered above</div>
+            </div>
+        </div>
+
+        <!-- Notification Preferences -->
+        <div class="preferences-card">
+            <h5 class="section-title">
+                <i class="bi bi-bell"></i>
+                Notification Preferences
+            </h5>
+
+            <div class="notification-section">
+                <div class="row align-items-center">
+                    <div class="col-md-6 mb-3 mb-md-0">
+                        <div class="form-check form-switch">
+                            {{ form.receive_opportunity_alerts }}
+                            <label class="form-check-label" for="{{ form.receive_opportunity_alerts.id_for_label }}">
+                                <strong>Receive Opportunity Alerts</strong>
+                                <br>
+                                <small class="text-muted">Get notified when new opportunities match your criteria</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Alert Frequency</label>
+                        {{ form.alert_frequency }}
+                        <div class="help-text">How often to receive opportunity notifications</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="d-flex justify-content-between align-items-center">
+            <a href="{% url 'investor_dashboard' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-x-lg"></i> Cancel
+            </a>
+            <button type="submit" class="btn btn-save">
+                <i class="bi bi-check-lg"></i> Save Preferences
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-hide alerts
+    document.querySelectorAll('.alert').forEach(alert => {
+        setTimeout(() => {
+            if (alert.classList.contains('alert-success')) {
+                new bootstrap.Alert(alert).close();
+            }
+        }, 5000);
+    });
+});
+</script>
+{% endblock %}

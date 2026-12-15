@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Inbox – Biashara Bridges{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">
+            <i class="bi bi-inbox-fill text-primary me-2"></i>
+            Messages
+            {% if total_unread %}
+            <span class="badge bg-danger rounded-pill ms-1">{{ total_unread }}</span>
+            {% endif %}
+        </h2>
+    </div>
+
+    {% if not conv_data %}
+    <div class="card border-0 shadow-sm text-center py-5">
+        <div class="card-body">
+            <i class="bi bi-chat-dots display-1 text-muted mb-3 d-block"></i>
+            <h5 class="text-muted">No conversations yet</h5>
+            <p class="text-muted">Start a conversation by visiting a business or investor profile.</p>
+        </div>
+    </div>
+    {% else %}
+    <div class="card border-0 shadow-sm">
+        <div class="list-group list-group-flush">
+            {% for item in conv_data %}
+            {% with conv=item.conversation other=item.other_participant unread=item.unread_count last=item.last_message %}
+            <a href="{% url 'messaging:conversation_detail' conv.pk %}"
+               class="list-group-item list-group-item-action px-4 py-3 {% if unread %}fw-semibold bg-light{% endif %}">
+                <div class="d-flex align-items-center gap-3">
+                    <!-- Avatar -->
+                    <div class="flex-shrink-0">
+                        {% if other and other.profile.profile_image %}
+                        <img src="{{ other.profile.profile_image.url }}" class="rounded-circle"
+                             width="48" height="48" style="object-fit:cover;" alt="{{ other.username }}">
+                        {% else %}
+                        <div class="rounded-circle d-flex align-items-center justify-content-center"
+                             style="width:48px;height:48px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;font-size:1.2rem;">
+                            {{ other.username|first|upper }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <!-- Content -->
+                    <div class="flex-grow-1 min-width-0">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <span class="me-2">
+                                {% if other %}
+                                {{ other.get_full_name|default:other.username }}
+                                {% else %}
+                                Unknown User
+                                {% endif %}
+                            </span>
+                            <small class="text-muted text-nowrap">
+                                {% if last %}{{ last.sent_at|naturaltime }}{% endif %}
+                            </small>
+                        </div>
+                        {% if conv.subject %}
+                        <div class="small text-muted text-truncate">{{ conv.subject }}</div>
+                        {% endif %}
+                        {% if last %}
+                        <div class="small text-muted text-truncate" style="max-width:400px;">
+                            {% if last.sender == request.user %}<span class="text-muted">You: </span>{% endif %}
+                            {{ last.body|truncatechars:80 }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <!-- Unread badge -->
+                    {% if unread %}
+                    <span class="badge bg-primary rounded-pill">{{ unread }}</span>
+                    {% endif %}
+                </div>
+            </a>
+            {% endwith %}
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

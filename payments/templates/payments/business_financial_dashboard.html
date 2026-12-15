@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2">Business Financial Dashboard</h1>
+        <a href="{% url 'marketplace:post_investment_opportunity' %}" class="btn btn-success">Raise More Funds</a>
+    </div>
+
+    <!-- Funding Overview Card -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold">Funding Overview</h6>
+        </div>
+        <div class="card-body">
+            <div class="row text-center">
+                <div class="col-md-3 mb-3">
+                    <div class="h5 font-weight-bold text-gray-800">${{ total_raised|intcomma }}</div>
+                    <div class="small text-muted text-uppercase">Total Raised</div>
+                </div>
+                <div class="col-md-3 mb-3 border-left">
+                    <div class="h5 font-weight-bold text-success">${{ operational_funds_derived|intcomma }}</div>
+                    <div class="small text-muted text-uppercase">Operational (80%)</div>
+                </div>
+                <div class="col-md-3 mb-3 border-left">
+                    <div class="h5 font-weight-bold">${{ tax_reserves_derived|intcomma }}</div>
+                    <div class="small text-muted text-uppercase">Tax Reserves (10%)</div>
+                </div>
+                <div class="col-md-3 mb-3 border-left">
+                    <div class="h5 font-weight-bold">${{ platform_fees_derived|intcomma }}</div>
+                    <div class="small text-muted text-uppercase">Platform Fees (10%)</div>
+                </div>
+            </div>
+            <div class="progress mt-2" style="height: 20px;">
+                <div class="progress-bar bg-success" aria-label="Operational funds" role="progressbar" style="width: 80%" aria-valuenow="80"
+                    aria-valuemin="0" aria-valuemax="100">80% Ops</div>
+                <div class="progress-bar bg-warning text-dark" aria-label="Tax reserves" role="progressbar" style="width: 10%" aria-valuenow="10"
+                    aria-valuemin="0" aria-valuemax="100">10% Tax</div>
+                <div class="progress-bar bg-info text-dark" aria-label="Platform fees" role="progressbar" style="width: 10%" aria-valuenow="10"
+                    aria-valuemin="0" aria-valuemax="100">10% Fees</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Cap Table -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold">Cap Table (Equity Structure)</h6>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th>Holder</th>
+                                <th>Type</th>
+                                <th class="text-right">Ownership</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pos in cap_table %}
+                            <tr>
+                                <td>{{ pos.holder_name|default:pos.holder_user.username }}</td>
+                                <td><span class="badge badge-light">{{ pos.get_holder_type_display }}</span></td>
+                                <td class="text-right font-weight-bold">{{ pos.percentage }}%</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted">No equity positions defined.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Investors List -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold">Your Investors</h6>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        {% for inv in investors_list %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>{{ inv.investor.get_full_name|default:inv.investor.username }}</strong>
+                                <br><small class="text-muted">{{ inv.opportunity.title }}</small>
+                            </div>
+                            <div class="text-right">
+                                <span class="d-block font-weight-bold">${{ inv.amount|intcomma }}</span>
+                                <small class="text-muted">{{ inv.commitment_date|date:"M Y" }}</small>
+                            </div>
+                        </li>
+                        {% empty %}
+                        <li class="list-group-item text-center text-muted">No investors yet.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

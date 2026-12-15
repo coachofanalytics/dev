@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}{{ job.title }} – Biashara Bridges{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row g-4">
+        <!-- Main content -->
+        <div class="col-lg-8">
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'marketplace:browse_jobs' %}">Jobs</a></li>
+                    <li class="breadcrumb-item active">{{ job.title }}</li>
+                </ol>
+            </nav>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                        <h1 class="h2 fw-bold mb-0">{{ job.title }}</h1>
+                        <span class="badge
+                            {% if job.status == 'open' %}bg-success
+                            {% elif job.status == 'filled' %}bg-warning text-dark
+                            {% else %}bg-secondary{% endif %} fs-6">
+                            {{ job.get_status_display }}
+                        </span>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        <span class="badge bg-primary bg-opacity-10 text-primary">{{ job.get_job_type_display }}</span>
+                        <span class="badge bg-info bg-opacity-10 text-info">{{ job.get_experience_level_display }}</span>
+                        {% if job.remote_option %}
+                        <span class="badge bg-success bg-opacity-10 text-success"><i class="bi bi-wifi me-1"></i>Remote OK</span>
+                        {% endif %}
+                    </div>
+
+                    <p class="lead">{{ job.description }}</p>
+                </div>
+            </div>
+
+            {% if job.requirements %}
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white fw-bold py-3">
+                    <i class="bi bi-check2-square text-primary me-2"></i>Requirements
+                </div>
+                <div class="card-body">{{ job.requirements|linebreaks }}</div>
+            </div>
+            {% endif %}
+
+            {% if job.responsibilities %}
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white fw-bold py-3">
+                    <i class="bi bi-list-task text-primary me-2"></i>Responsibilities
+                </div>
+                <div class="card-body">{{ job.responsibilities|linebreaks }}</div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3">Job Details</h6>
+                    <ul class="list-unstyled mb-4">
+                        <li class="mb-2"><i class="bi bi-geo-alt text-muted me-2"></i>{{ job.location }}</li>
+                        <li class="mb-2"><i class="bi bi-briefcase text-muted me-2"></i>{{ job.get_job_type_display }}</li>
+                        <li class="mb-2"><i class="bi bi-graph-up text-muted me-2"></i>{{ job.get_experience_level_display }}</li>
+                        {% if job.salary_min %}
+                        <li class="mb-2">
+                            <i class="bi bi-cash text-muted me-2"></i>
+                            {{ job.salary_currency }} {{ job.salary_min|intcomma }}
+                            {% if job.salary_max %} – {{ job.salary_max|intcomma }}{% endif %}
+                        </li>
+                        {% endif %}
+                        {% if job.deadline %}
+                        <li class="mb-2"><i class="bi bi-calendar3 text-muted me-2"></i>Deadline: {{ job.deadline }}</li>
+                        {% endif %}
+                    </ul>
+
+                    {% if user.is_authenticated %}
+                        {% if is_owner %}
+                        <a href="{% url 'marketplace:job_applications' job.slug %}" class="btn btn-primary w-100 fw-bold mb-2">See applications</a>
+                        {% else %}
+                        {% if has_applied %}
+                        <a href="{% url 'marketplace:my_applications' %}" class="btn btn-outline-success w-100 fw-bold mb-2">
+                            <i class="bi bi-check-circle me-1"></i> You have applied
+                        </a>
+                        {% elif job.is_accepting %}
+                        <a href="{% url 'marketplace:apply_job' job.slug %}" class="btn btn-success w-100 fw-bold mb-2">
+                            <i class="bi bi-send me-1"></i> Apply Now
+                        </a>
+                        {% else %}
+                        <div class="alert alert-secondary">This job no longer accepts applications.</div>
+                        {% endif %}
+                        <a href="{% url 'messaging:new_conversation' job.business.username %}?subject=Re: {{ job.title|urlencode }}"
+                           class="btn btn-outline-primary w-100 fw-bold mb-2">
+                            <i class="bi bi-chat-dots-fill me-1"></i> Message Employer
+                        </a>
+                        {% include "includes/save_button.html" with save_type="jobopportunity" save_id=job.pk %}
+                        {% endif %}
+                    {% else %}
+                    <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary w-100 mb-2">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Login to Apply
+                    </a>
+                    {% endif %}
+
+                    <a href="{% url 'marketplace:browse_jobs' %}" class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Jobs
+                    </a>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between text-muted small mb-2">
+                        <span><i class="bi bi-eye me-1"></i>Views</span>
+                        <span class="fw-semibold text-dark">{{ job.views }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted small">
+                        <span><i class="bi bi-people me-1"></i>Applications</span>
+                        <span class="fw-semibold text-dark">{{ job.applications_count }}</span>
+                    </div>
+                    {% if job.posted_date %}
+                    <hr class="my-2">
+                    <div class="text-muted small">
+                        <i class="bi bi-calendar me-1"></i>Posted {{ job.posted_date|naturaltime }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

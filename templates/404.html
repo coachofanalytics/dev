@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Page Not Found - Biashara Bridges{% endblock %}
+{% block meta_description %}The page you're looking for couldn't be found on Biashara Bridges.{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-5 text-center">
+                    <div class="mb-4">
+                        <i class="bi bi-compass display-1" style="color: #1a1a2e;"></i>
+                    </div>
+                    <h1 class="display-1 fw-bold mb-0" style="color: #1a1a2e; letter-spacing: -2px;">404</h1>
+                    <h2 class="h3 mb-3 text-muted">Page Not Found</h2>
+                    <p class="mb-4">
+                        The page you're looking for has moved, been removed, or never existed.
+                        Let's get you back on track.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2 justify-content-center mb-4">
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'dashboard' %}" class="btn btn-primary">
+                                <i class="bi bi-speedometer2"></i> My Dashboard
+                            </a>
+                        {% else %}
+                            <a href="{% url 'core:landing' %}" class="btn btn-primary">
+                                <i class="bi bi-house"></i> Home
+                            </a>
+                        {% endif %}
+                        <a href="{% url 'core:contact' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-envelope"></i> Contact Support
+                        </a>
+                        <button type="button" class="btn btn-outline-secondary" onclick="history.back()">
+                            <i class="bi bi-arrow-left"></i> Go Back
+                        </button>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="text-start">
+                        <h6 class="text-muted text-uppercase small mb-3">Popular destinations</h6>
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <a href="/marketplace/opportunities/" class="text-decoration-none d-block p-2 rounded hover-bg">
+                                    <i class="bi bi-graph-up-arrow text-primary"></i>
+                                    <span class="ms-2">Investment Opportunities</span>
+                                </a>
+                            </div>
+                            <div class="col-md-6">
+                                <a href="/marketplace/jobs/" class="text-decoration-none d-block p-2 rounded hover-bg">
+                                    <i class="bi bi-briefcase text-primary"></i>
+                                    <span class="ms-2">Jobs</span>
+                                </a>
+                            </div>
+                            <div class="col-md-6">
+                                <a href="/marketplace/businesses/" class="text-decoration-none d-block p-2 rounded hover-bg">
+                                    <i class="bi bi-building text-primary"></i>
+                                    <span class="ms-2">Businesses</span>
+                                </a>
+                            </div>
+                            <div class="col-md-6">
+                                <a href="{% url 'core:about' %}" class="text-decoration-none d-block p-2 rounded hover-bg">
+                                    <i class="bi bi-info-circle text-primary"></i>
+                                    <span class="ms-2">About Us</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-bg:hover { background-color: #f8f9fa; }
+</style>
+{% endblock %}

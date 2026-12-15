@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}My Investment Offers - Biashara Bridges{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <h1 class="h2 mb-0">My Investment Offers</h1>
+        <a href="{% url 'marketplace:post_investment_opportunity' %}" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>New offer</a>
+    </div>
+    {% for item in opportunities %}
+    <div class="card mb-3">
+        <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h2 class="h5 mb-1"><a href="{{ item.get_absolute_url }}">{{ item.title }}</a></h2>
+                <div class="small text-muted">
+                    <span class="badge bg-{% if item.is_accepting %}success{% else %}secondary{% endif %}">{% if item.status == 'open' and not item.is_accepting %}Deadline passed{% else %}{{ item.get_status_display }}{% endif %}</span>
+                    {{ item.views }} view{{ item.views|pluralize }} &middot; saved {{ item.saves }} time{{ item.saves|pluralize }}{% if item.deadline %} &middot; deadline {{ item.deadline|date:"j F Y" }}{% endif %}
+                </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                {% if item.waiting %}<a href="{% url 'marketplace:investment_proposals' %}" class="btn btn-sm btn-success">{{ item.waiting }} proposal{{ item.waiting|pluralize }} waiting</a>{% endif %}
+                <a href="{% url 'marketplace:edit_opportunity' item.slug %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                {% if item.status != 'funded' %}
+                <form method="post" action="{% url 'marketplace:toggle_opportunity' item.slug %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">{% if item.status == 'open' %}Close{% else %}Open again{% endif %}</button></form>
+                {% endif %}
+                <a href="{% url 'marketplace:delete_opportunity' item.slug %}" class="btn btn-sm btn-outline-danger">Delete</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="alert alert-info">You have not published anything yet.</div>
+    {% endfor %}
+</div>
+{% endblock %}

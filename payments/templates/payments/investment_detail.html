@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            <a href="javascript:history.back()" class="text-muted">&larr; Back to Dashboard</a>
+            <h1 class="h3 mt-2">Investment Detail & Transparency Report</h1>
+            <p class="text-muted">
+                {{ investment.opportunity.title }} |
+                <span class="badge {% if investment.status == 'active' %}bg-success{% elif investment.status == 'completed' %}bg-primary{% elif investment.status == 'rejected' or investment.status == 'cancelled' %}bg-danger{% elif investment.status == 'pending_approval' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ investment.get_status_display }}</span>
+            </p>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card border-left-primary h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Investment
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">${{ investment.amount|intcomma }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-left-success h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Equity Acquired</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ investment.equity_percentage }}%
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-chart-pie fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-left-info h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Date Signed</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ investment.signed_date|default:investment.commitment_date|date:"F d, Y" }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-calendar fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Allocation Visualization -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 bg-dark">
+            <h6 class="m-0 font-weight-bold text-white">Fund Allocation Transparency (80/10/10 Rule)</h6>
+        </div>
+        <div class="card-body">
+            <p>This breakdown confirms exactly where your investment funds were routed.</p>
+
+            <div class="progress mb-4" style="height: 30px;">
+                <div class="progress-bar bg-success" role="progressbar" style="width: 80%"
+                    title="Business Operational (80%)">Business (80%)</div>
+                <div class="progress-bar bg-warning" role="progressbar" style="width: 10%" title="Tax Reserve (10%)">Tax
+                    (10%)</div>
+                <div class="progress-bar bg-info" role="progressbar" style="width: 2%" title="Finders Fee (2%)">2%</div>
+                <div class="progress-bar bg-primary" role="progressbar" style="width: 3%"
+                    title="Capacity Building (3%)">3%</div>
+                <div class="progress-bar bg-secondary" role="progressbar" style="width: 2%"
+                    title="Board Oversight (2%)">2%</div>
+                <div class="progress-bar bg-dark" role="progressbar" style="width: 3%" title="Equity Cushion (3%)">3%
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered" width="100%" cellspacing="0">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Recipient</th>
+                            <th>Purpose</th>
+                            <th>Allocation %</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="font-weight-bold">Business Wallet</td>
+                            <td>Operational Capital</td>
+                            <td>80%</td>
+                            <td>Using 80/10/10 Logic</td>
+                        </tr>
+                        <tr>
+                            <td class="font-weight-bold">Tax Reserve Ledger</td>
+                            <td>Revenue Withholding</td>
+                            <td>10%</td>
+                            <td>Using 80/10/10 Logic</td>
+                        </tr>
+                        <tr>
+                            <td class="font-weight-bold">Biashara Bridges</td>
+                            <td>
+                                Platform Fees Breakdown:
+                                <ul class="mb-0 pl-3">
+                                    <li>Finders Fee (2%)</li>
+                                    <li>Capacity Building (3%)</li>
+                                    <li>Board Oversight (2%)</li>
+                                    <li>Equity Cushion (3%)</li>
+                                </ul>
+                            </td>
+                            <td>10%</td>
+                            <td>Using 80/10/10 Logic</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audit Trail -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 bg-dark">
+            <h6 class="m-0 font-weight-bold text-white">Ledger Audit Trail</h6>
+        </div>
+        <div class="card-body">
+            {% if ledger_entries %}
+            <div class="table-responsive">
+                <table class="table table-striped table-sm">
+                    <thead>
+                        <tr>
+                            <th>Transaction ID</th>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Fund Type</th>
+                            <th class="text-right">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entry in ledger_entries %}
+                        <tr>
+                            <td><small>{{ entry.entry_id }}</small></td>
+                            <td>{{ entry.created_at|date:"Y-m-d H:i" }}</td>
+                            <td>{{ entry.description }}</td>
+                            <td><span class="badge bg-success text-white">{% if entry.fund_type == 'customer' %}Business Funds{% elif entry.fund_type == 'operational' %}Platform Funds{% elif entry.fund_type == 'reserve' %}Reserve Funds{% else %}{{ entry.get_fund_type_display }}{% endif %}</span></td>
+                            <td class="text-right font-weight-bold">${{ entry.amount|intcomma }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info alert-permanent py-3 mb-0">
+                <i class="bi bi-info-circle me-2"></i>No ledger entries found. Funds may not have been allocated yet.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

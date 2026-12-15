@@ -1,0 +1,390 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2">Investor Dashboard</h1>
+        <a href="{% url 'marketplace:browse_opportunities' %}" class="btn btn-primary">Find Opportunities</a>
+    </div>
+
+    <!-- Valuation Method Info - Permanent Banner -->
+    <div class="card border-info mb-4"
+        style="display: block !important; opacity: 1 !important; visibility: visible !important;">
+        <div class="card-body py-2">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-info-circle-fill text-info me-2 fs-5"></i>
+                <div>
+                    <strong>Valuation Methodology:</strong> Portfolio values are calculated using industry-standard
+                    methods including
+                    <span class="badge bg-secondary">Revenue Multiple</span>
+                    <span class="badge bg-secondary">DCF</span>
+                    <span class="badge bg-secondary">Berkus Method</span>
+                    based on available company data.
+                    <a href="#" data-bs-toggle="modal" data-bs-target="#valuationInfoModal"
+                        class="ms-2 text-primary fw-bold">Learn more</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Financial Reports Export -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h6 class="fw-bold mb-3"><i class="bi bi-download me-2"></i>Export Financial Reports</h6>
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label small text-muted">Start Date</label>
+                    <input type="date" id="exportStartDate" class="form-control">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small text-muted">End Date</label>
+                    <input type="date" id="exportEndDate" class="form-control">
+                </div>
+                <div class="col-md-4 d-flex gap-2">
+                    <a href="{% url 'payments:export_financial_report' 'csv' %}" id="csvExportLink"
+                        class="btn btn-outline-success flex-fill">
+                        <i class="bi bi-file-earmark-spreadsheet"></i> CSV
+                    </a>
+                    <a href="{% url 'payments:export_financial_report' 'pdf' %}" id="pdfExportLink"
+                        class="btn btn-outline-danger flex-fill">
+                        <i class="bi bi-file-earmark-pdf"></i> PDF
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Metrics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100 border-start border-primary border-4">
+                <div class="card-body">
+                    <h6 class="text-uppercase text-muted mb-2">Total Invested</h6>
+                    <h2 class="mb-0 text-primary">${{ total_invested|floatformat:2|intcomma }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100 border-start border-info border-4">
+                <div class="card-body">
+                    <h6 class="text-uppercase text-muted mb-2">Portfolio Value (Est.)</h6>
+                    <h2 class="mb-0 text-info">${{ portfolio_value|floatformat:2|intcomma }}</h2>
+                    <small class="text-muted">
+                        {% if valuation_date %}Updated {{ valuation_date|date:"M d, Y" }}{% endif %}
+                    </small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div
+                class="card shadow-sm h-100 border-start {% if portfolio_gain_loss >= 0 %}border-success{% else %}border-danger{% endif %} border-4">
+                <div class="card-body">
+                    <h6 class="text-uppercase text-muted mb-2">Gain/Loss</h6>
+                    <h2 class="mb-0 {% if portfolio_gain_loss >= 0 %}text-success{% else %}text-danger{% endif %}">
+                        {% if portfolio_gain_loss >= 0 %}+{% endif %}${{ portfolio_gain_loss|floatformat:2|intcomma }}
+                    </h2>
+                    <small class="{% if portfolio_roi >= 0 %}text-success{% else %}text-danger{% endif %}">
+                        {% if portfolio_roi >= 0 %}+{% endif %}{{ portfolio_roi|floatformat:1 }}% ROI
+                    </small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100 border-start border-warning border-4">
+                <div class="card-body">
+                    <h6 class="text-uppercase text-muted mb-2">Active Investments</h6>
+                    <h2 class="mb-0 text-warning">{{ active_count }}</h2>
+                    <small class="text-muted">Diversification: {{ diversification_score }}%</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Investment Portfolio -->
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-dark py-3">
+                    <h5 class="m-0 fw-bold text-white">Investment Portfolio</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Business</th>
+                                    <th>Date</th>
+                                    <th>Amount</th>
+                                    <th>Equity</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for inv in investments_list %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ inv.business.business_profile.company_name|default:inv.business.username }}</strong><br>
+                                        <small class="text-muted">{{ inv.opportunity.title }}</small>
+                                    </td>
+                                    <td>{{ inv.commitment_date|date:"M d, Y" }}</td>
+                                    <td>${{ inv.amount|intcomma }}</td>
+                                    <td>{{ inv.equity_percentage }}%</td>
+                                    <td><span class="badge rounded-pill bg-success">{{ inv.get_status_display }}</span>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'payments:investment_financial_detail' inv.id %}"
+                                            class="btn btn-sm btn-outline-secondary">
+                                            View Report
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-4 text-muted">No investments found.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Equity Holdings -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-dark py-3">
+                    <h5 class="m-0 fw-bold text-white">Equity Holdings</h5>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        {% for pos in equity_holdings %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>{{ pos.business.business_profile.company_name|default:pos.business.username }}</strong>
+                                <br><small class="text-muted">Issued: {{ pos.issued_date }}</small>
+                            </div>
+                            <span class="badge badge-primary badge-pill">{{ pos.percentage }}%</span>
+                        </li>
+                        {% empty %}
+                        <li class="list-group-item text-muted text-center">No equity positions recorded.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark py-3">
+                    <h5 class="m-0 fw-bold text-white">Recent Financial Activity</h5>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Description</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for txn in recent_activity %}
+                            <tr>
+                                <td>{{ txn.transaction_id }}</td>
+                                <td>{{ txn.created_at|date:"M d, Y H:i" }}</td>
+                                <td>{{ txn.get_transaction_type_display }}</td>
+                                <td>{{ txn.metadata.description|default:"-" }}</td>
+                                <td
+                                    class="{% if txn.transaction_type == 'deposit' %}text-success{% else %}text-danger{% endif %}">
+                                    ${{ txn.amount|intcomma }}
+                                </td>
+                                <td>{{ txn.status }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-muted text-center">No recent activity.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top/Worst Performers -->
+    {% if top_performer or worst_performer %}
+    <div class="row mb-4">
+        {% if top_performer %}
+        <div class="col-md-6">
+            <div class="card shadow-sm border-success">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle bg-success bg-opacity-10 p-3 me-3">
+                            <i class="bi bi-trophy-fill text-success fs-4"></i>
+                        </div>
+                        <div>
+                            <h6 class="text-muted mb-1">Top Performer</h6>
+                            <h5 class="mb-0">{{ top_performer.business_name }}</h5>
+                            <span class="text-success fw-bold">+{{ top_performer.roi_percentage }}% ROI</span>
+                            <span class="text-muted ms-2">({{ top_performer.valuation_method }})</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        {% if worst_performer and worst_performer != top_performer %}
+        <div class="col-md-6">
+            <div class="card shadow-sm border-danger">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle bg-danger bg-opacity-10 p-3 me-3">
+                            <i class="bi bi-graph-down-arrow text-danger fs-4"></i>
+                        </div>
+                        <div>
+                            <h6 class="text-muted mb-1">Needs Attention</h6>
+                            <h5 class="mb-0">{{ worst_performer.business_name }}</h5>
+                            <span class="text-danger fw-bold">{{ worst_performer.roi_percentage }}% ROI</span>
+                            <span class="text-muted ms-2">({{ worst_performer.valuation_method }})</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+</div>
+
+<!-- Valuation Info Modal - Static backdrop so it stays open -->
+<div class="modal fade" id="valuationInfoModal" tabindex="-1" aria-labelledby="valuationInfoModalLabel"
+    aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-dark">
+                <h5 class="modal-title text-white" id="valuationInfoModalLabel">
+                    <i class="bi bi-calculator me-2"></i>Valuation Methodology
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                    aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="lead">We use industry-standard valuation methods recognized globally by investors, VCs, and
+                    financial analysts.</p>
+
+                <div class="accordion" id="valuationAccordion">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                                data-bs-target="#collapseRevenue">
+                                <i class="bi bi-bar-chart-fill me-2 text-primary"></i>Revenue Multiple Method
+                            </button>
+                        </h2>
+                        <div id="collapseRevenue" class="accordion-collapse collapse show"
+                            data-bs-parent="#valuationAccordion">
+                            <div class="accordion-body">
+                                <p><strong>Formula:</strong> Valuation = Annual Revenue x Industry Multiple x Stage
+                                    Adjustment</p>
+                                <p>Most widely used for growth companies. Multiples vary by industry (Technology: 6x,
+                                    Fintech: 8x, SaaS: 10x, E-commerce: 2.5x).</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                data-bs-target="#collapseDCF">
+                                <i class="bi bi-cash-stack me-2 text-success"></i>Discounted Cash Flow (DCF)
+                            </button>
+                        </h2>
+                        <div id="collapseDCF" class="accordion-collapse collapse" data-bs-parent="#valuationAccordion">
+                            <div class="accordion-body">
+                                <p><strong>Formula:</strong> PV = Sum of (Cash Flow / (1+r)^t) + Terminal Value</p>
+                                <p>The gold standard for intrinsic valuation. Calculates present value of projected
+                                    future cash flows using a discount rate (typically 15-25% for startups).</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                data-bs-target="#collapseBerkus">
+                                <i class="bi bi-lightbulb-fill me-2 text-warning"></i>Berkus Method
+                            </button>
+                        </h2>
+                        <div id="collapseBerkus" class="accordion-collapse collapse"
+                            data-bs-parent="#valuationAccordion">
+                            <div class="accordion-body">
+                                <p><strong>For pre-revenue startups.</strong> Values based on qualitative milestones:
+                                </p>
+                                <ul>
+                                    <li>Sound Idea: up to $500K</li>
+                                    <li>Working Prototype: up to $500K</li>
+                                    <li>Quality Management Team: up to $500K</li>
+                                    <li>Strategic Relationships: up to $500K</li>
+                                    <li>Product Rollout/Sales: up to $500K</li>
+                                </ul>
+                                <p>Maximum pre-money valuation: $2.5M</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                data-bs-target="#collapseVC">
+                                <i class="bi bi-rocket-takeoff-fill me-2 text-info"></i>Venture Capital Method
+                            </button>
+                        </h2>
+                        <div id="collapseVC" class="accordion-collapse collapse" data-bs-parent="#valuationAccordion">
+                            <div class="accordion-body">
+                                <p><strong>Formula:</strong> Post-Money = Terminal Value / Required Return</p>
+                                <p>Works backwards from expected exit value. VCs typically target 10x returns over 5-7
+                                    years.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card bg-info bg-opacity-10 border-info mt-3 mb-0">
+                    <div class="card-body py-2">
+                        <i class="bi bi-exclamation-circle me-2 text-info"></i>
+                        <strong>Note:</strong> Estimated valuations are based on available data and industry benchmarks.
+                        Actual values may vary based on market conditions and company-specific factors. For accurate
+                        valuations, consult with a professional financial advisor.
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function updateExportLinks() {
+        var start = document.getElementById('exportStartDate').value;
+        var end = document.getElementById('exportEndDate').value;
+        var params = '';
+        if (start) params += '?start_date=' + start;
+        if (end) params += (params ? '&' : '?') + 'end_date=' + end;
+        document.getElementById('csvExportLink').href = "{% url 'payments:export_financial_report' 'csv' %}" + params;
+        document.getElementById('pdfExportLink').href = "{% url 'payments:export_financial_report' 'pdf' %}" + params;
+    }
+    document.getElementById('exportStartDate').addEventListener('change', updateExportLinks);
+    document.getElementById('exportEndDate').addEventListener('change', updateExportLinks);
+</script>
+{% endblock %}

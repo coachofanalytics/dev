@@ -1,0 +1,7 @@
+{# The hidden bot field, and errors that belong to the whole form. #}
+{% csrf_token %}{{ form.website }}
+{% if form.errors %}
+<div class="alert alert-danger alert-permanent" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>{% if form.non_field_errors %}{{ form.non_field_errors.0 }}{% else %}Your form was not sent. Please correct the fields marked below.{% endif %}
+</div>
+{% endif %}

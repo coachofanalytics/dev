@@ -1,0 +1,395 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block extra_css %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" integrity="sha384-e6nUZLBkQ86NJ6TVVKAeSaK8jWa3NhkYWZFomE39AvDbQWeie9PlQqM3pmYW5d1g" crossorigin="anonymous"></script>
+<style>
+    .executive-header {
+        background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+        color: white;
+        padding: 40px 0;
+        margin-bottom: 30px;
+    }
+    .metric-card {
+        border-left: 4px solid #3b82f6;
+        transition: transform 0.2s;
+    }
+    .metric-card:hover {
+        transform: translateY(-5px);
+    }
+    .alert-indicator {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 5px;
+    }
+    .status-green { background: #10b981; }
+    .status-yellow { background: #f59e0b; }
+    .status-red { background: #ef4444; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Executive Header -->
+<div class="executive-header">
+    <div class="container">
+        <h1 class="display-5 fw-bold mb-2 text-white">Executive Dashboard</h1>
+        <p class="lead mb-0 text-white">Platform-Wide Oversight & Analytics</p>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <!-- Quick Actions (consolidated: executives manage everything from here) -->
+    <div class="row g-3 mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase small fw-bold mb-2">Analytics &amp; Financials</h6>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <a href="{% url 'payments:staff_analytics_dashboard' %}" class="btn btn-primary"><i class="bi bi-bar-chart-fill me-1"></i> Payment Analytics</a>
+                        <a href="{% url 'payments:staff_transactions' %}" class="btn btn-outline-primary"><i class="bi bi-receipt me-1"></i> Transactions</a>
+                        <a href="{% url 'payments:staff_financial_dashboard' %}" class="btn btn-outline-primary"><i class="bi bi-file-earmark-bar-graph me-1"></i> Financial Reports</a>
+                    </div>
+                    <h6 class="text-muted text-uppercase small fw-bold mb-2">Administration &amp; Operations</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{% url 'kyc:staff_review_list' %}" class="btn btn-outline-secondary"><i class="bi bi-shield-check me-1"></i> Document Review</a>
+                        <a href="{% url 'payments:staff_fraud_alerts' %}" class="btn btn-outline-danger"><i class="bi bi-shield-exclamation me-1"></i> Fraud Alerts</a>
+                        <a href="{% url 'payments:staff_disputes' %}" class="btn btn-outline-secondary"><i class="bi bi-chat-square-text me-1"></i> Payment Disputes</a>
+                        {% if user.staff.role.can_manage_users %}<a href="{% url 'staff_users_list' %}" class="btn btn-outline-secondary"><i class="bi bi-people me-1"></i> Manage Users</a>{% endif %}
+                        {% if user.staff.role.can_manage_categories %}<a href="{% url 'staff_categories_list' %}" class="btn btn-outline-secondary"><i class="bi bi-tags me-1"></i> Manage Categories</a>{% endif %}
+                        {% if user.staff.role.can_manage_staff %}<a href="/admin/accounts/staff/" class="btn btn-outline-secondary"><i class="bi bi-shield-check me-1"></i> Manage Staff</a>{% endif %}
+                        <a href="{% url 'marketplace:manual_match_list' %}" class="btn btn-outline-secondary"><i class="bi bi-link-45deg me-1"></i> Manual Matches</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Metrics Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card metric-card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Users</h6>
+                    <h2 class="fw-bold">{{ overview.total_users|intcomma }}</h2>
+                    <small class="text-success">+{{ overview.new_users_30d }} this month</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card metric-card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Volume</h6>
+                    <h2 class="fw-bold">${{ overview.total_volume|floatformat:0|intcomma }}</h2>
+                    <small class="text-info">${{ overview.volume_30d|floatformat:0|intcomma }} (30d)</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card metric-card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Active Investments</h6>
+                    <h2 class="fw-bold">{{ overview.total_investments }}</h2>
+                    <small class="text-success">Active deals on platform</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card metric-card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Capital Raised</h6>
+                    <h2 class="fw-bold">${{ overview.total_capital_raised|floatformat:0|intcomma }}</h2>
+                    <small class="text-muted">Total investor commitments</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 80/10/10 Fund Allocation Breakdown -->
+    <div class="row g-4 mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-3"><i class="bi bi-pie-chart-fill me-2"></i>80/10/10 Fund Allocation Breakdown</h5>
+                    <p class="text-muted small mb-4">How capital raised is distributed across the platform</p>
+
+                    <!-- Main 80/10/10 Split -->
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-4">
+                            <div class="card border-0 bg-success bg-opacity-10 h-100">
+                                <div class="card-body text-center">
+                                    <div class="display-6 fw-bold text-success">${{ overview.to_businesses|floatformat:0|intcomma }}</div>
+                                    <h6 class="fw-bold mt-2">To Businesses (80%)</h6>
+                                    <small class="text-muted">Direct funding to entrepreneurs</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card border-0 bg-primary bg-opacity-10 h-100">
+                                <div class="card-body text-center">
+                                    <div class="display-6 fw-bold text-primary">${{ overview.platform_revenue|floatformat:0|intcomma }}</div>
+                                    <h6 class="fw-bold mt-2">Biashara Bridges (10%)</h6>
+                                    <small class="text-muted">Platform operations & growth</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card border-0 bg-warning bg-opacity-10 h-100">
+                                <div class="card-body text-center">
+                                    <div class="display-6 fw-bold text-warning">${{ overview.to_taxes|floatformat:0|intcomma }}</div>
+                                    <h6 class="fw-bold mt-2">Taxes (10%)</h6>
+                                    <small class="text-muted">Jurisdiction-based tax obligations</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BB's 10% Sub-Breakdown -->
+                    <h6 class="fw-bold mb-3"><i class="bi bi-diagram-3 me-2"></i>Biashara Bridges 10% Sub-Allocation</h6>
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <div class="card border shadow-sm">
+                                <div class="card-body text-center py-3">
+                                    <div class="h4 fw-bold text-primary mb-1">${{ overview.finders_fee|floatformat:0|intcomma }}</div>
+                                    <small class="fw-semibold">Finder's Fee (2%)</small>
+                                    <br><small class="text-muted">Deal sourcing & matching</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border shadow-sm">
+                                <div class="card-body text-center py-3">
+                                    <div class="h4 fw-bold text-info mb-1">${{ overview.capacity_building|floatformat:0|intcomma }}</div>
+                                    <small class="fw-semibold">Capacity Building (3%)</small>
+                                    <br><small class="text-muted">Business mentorship & support</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border shadow-sm">
+                                <div class="card-body text-center py-3">
+                                    <div class="h4 fw-bold text-secondary mb-1">${{ overview.board_oversight|floatformat:0|intcomma }}</div>
+                                    <small class="fw-semibold">Board Oversight (2%)</small>
+                                    <br><small class="text-muted">Governance & compliance</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border shadow-sm">
+                                <div class="card-body text-center py-3">
+                                    <div class="h4 fw-bold text-success mb-1">${{ overview.equity_cushion|floatformat:0|intcomma }}</div>
+                                    <small class="fw-semibold">Equity Cushion (3%)</small>
+                                    <br><small class="text-muted">Risk reserve & protection</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Verification bar -->
+                    <div class="mt-4">
+                        <div class="d-flex justify-content-between small fw-semibold mb-1">
+                            <span>Allocation of ${{ overview.total_capital_raised|floatformat:0|intcomma }} Capital Raised</span>
+                            <span>80% + 10% + 10% = 100%</span>
+                        </div>
+                        <div class="progress" style="height: 24px; border-radius: 12px;">
+                            <div class="progress-bar bg-success" style="width: 80%;" title="To Businesses">80% Businesses</div>
+                            <div class="progress-bar bg-primary" style="width: 10%;" title="Biashara Bridges">10% BB</div>
+                            <div class="progress-bar bg-warning" style="width: 10%;" title="Taxes">10% Tax</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Breakdown -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">User Distribution</h5>
+                    <div style="position: relative; height: 280px;">
+                        <canvas id="userDistChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Compliance Status</h5>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span><span class="alert-indicator status-green"></span>KYC Approved</span>
+                            <strong>{{ compliance.kyc_approved }}</strong>
+                        </div>
+                        <div class="progress mb-3" style="height: 8px;">
+                            <div class="progress-bar bg-success" style="width: 70%"></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span><span class="alert-indicator status-yellow"></span>KYC Pending</span>
+                            <strong>{{ compliance.kyc_pending }}</strong>
+                        </div>
+                        <div class="progress mb-3" style="height: 8px;">
+                            <div class="progress-bar bg-warning" style="width: 20%"></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span><span class="alert-indicator status-red"></span>Sanction Alerts</span>
+                            <strong>{{ compliance.sanction_matches }}</strong>
+                        </div>
+                        {% if compliance.pending_review > 0 %}
+                        <div class="alert alert-warning mt-2">
+                            <i class="bi bi-exclamation-triangle"></i> {{ compliance.pending_review }} pending review
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Growth Trends -->
+    <div class="row g-4 mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">6-Month Growth Trends</h5>
+                    <div style="position: relative; height: 350px;">
+                        <canvas id="growthChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity Metrics -->
+    <div class="row g-4">
+        <div class="col-md-3">
+            <div class="card shadow-sm text-center p-3">
+                <h1 class="text-primary">{{ activity.open_opportunities }}</h1>
+                <p class="mb-0 text-muted">Open Investment Opportunities</p>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm text-center p-3">
+                <h1 class="text-success">{{ activity.open_jobs }}</h1>
+                <p class="mb-0 text-muted">Open Job Positions</p>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm text-center p-3">
+                <h1 class="text-info">{{ activity.recent_logins_7d }}</h1>
+                <p class="mb-0 text-muted">Active Users (7d)</p>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm text-center p-3">
+                <h1 class="text-warning">{{ activity.recent_transactions_7d }}</h1>
+                <p class="mb-0 text-muted">Transactions (7d)</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// User Distribution Doughnut Chart
+var otherUsers = {{ overview.total_users }} - {{ overview.investors }} - {{ overview.businesses }};
+if (otherUsers < 0) otherUsers = 0;
+const userDistCtx = document.getElementById('userDistChart').getContext('2d');
+new Chart(userDistCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Investors', 'Businesses', 'Other'],
+        datasets: [{
+            data: [{{ overview.investors }}, {{ overview.businesses }}, otherUsers],
+            backgroundColor: ['#3b82f6', '#10b981', '#f59e0b']
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: true
+    }
+});
+
+// Growth Trends Line Chart
+const growthCtx = document.getElementById('growthChart').getContext('2d');
+new Chart(growthCtx, {
+    type: 'line',
+    data: {
+        labels: {{ trend_labels|safe }},
+        datasets: [
+            {
+                label: 'New Users',
+                data: {{ trend_users|safe }},
+                borderColor: 'rgb(59, 130, 246)',
+                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                tension: 0.3,
+                fill: true
+            },
+            {
+                label: 'Investments',
+                data: {{ trend_investments|safe }},
+                borderColor: 'rgb(16, 185, 129)',
+                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                tension: 0.3,
+                fill: true
+            },
+            {
+                label: 'Volume ($)',
+                data: {{ trend_volume|safe }},
+                borderColor: 'rgb(245, 158, 11)',
+                backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                tension: 0.3,
+                fill: true,
+                yAxisID: 'y1'
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+            mode: 'index',
+            intersect: false,
+        },
+        scales: {
+            y: {
+                type: 'linear',
+                display: true,
+                position: 'left',
+            },
+            y1: {
+                type: 'linear',
+                display: true,
+                position: 'right',
+                grid: {
+                    drawOnChartArea: false,
+                },
+                ticks: {
+                    callback: function(value) {
+                        return '$' + value.toLocaleString();
+                    }
+                }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

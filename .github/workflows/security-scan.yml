@@ -1,0 +1,186 @@
+name: Security Scanning
+
+on:
+  schedule:
+    # Run daily at 2 AM UTC
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+  push:
+    branches: [ Main ]
+
+env:
+  PYTHON_VERSION: '3.11'
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+
+jobs:
+  dependency-scan:
+    name: Dependency Vulnerability Scan
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v5
+
+    - name: Set up Python ${{ env.PYTHON_VERSION }}
+      uses: actions/setup-python@v6
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+
+    - name: Install pip-audit
+      run: |
+        python -m pip install --upgrade pip
+        pip install pip-audit
+
+    # Audit the packages Biashara Bridges actually uses (requirements.txt). The old Safety step audited the CI
+    # machine's own tools instead, so it failed on issues in Safety's dependencies and never saw the app's packages.
+    - name: Audit requirements.txt with pip-audit
+      run: |
+        # Full report (every known issue, including accepted ones) is uploaded below.
+        pip-audit -r requirements.txt --desc on -f json -o pip-audit-report.json || true
+        # The pass/fail check skips the issues accepted in .github/pip-audit-ignore.txt, so it only fails on new ones.
+        IGNORES=$(grep -Ev '^\s*(#|$)' .github/pip-audit-ignore.txt | sed 's/^/--ignore-vuln /' | tr '\n' ' ')
+        pip-audit -r requirements.txt --desc on $IGNORES
+
+    - name: Upload vulnerability report
+      uses: actions/upload-artifact@v5
+      if: always()
+      with:
+        name: vulnerability-reports
+        path: pip-audit-report.json
+        retention-days: 30
+
+  code-security-scan:
+    name: Code Security Analysis
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v5
+
+    - name: Set up Python ${{ env.PYTHON_VERSION }}
+      uses: actions/setup-python@v6
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+
+    - name: Install Bandit
+      run: |
+        python -m pip install --upgrade pip
+        pip install bandit[toml]
+
+    - name: Run Bandit
+      run: |
+        bandit -r accounts marketplace payments config \
+          -f json -o bandit-report.json \
+          -ll -i || true
+        bandit -r accounts marketplace payments config -ll || true
+
+    - name: Upload Bandit report
+      uses: actions/upload-artifact@v5
+      if: always()
+      with:
+        name: bandit-report
+        path: bandit-report.json
+        retention-days: 30
+
+  secret-scan:
+    name: Secret Detection
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v5
+      with:
+        fetch-depth: 0
+
+    - name: Set up Python ${{ env.PYTHON_VERSION }}
+      uses: actions/setup-python@v6
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+
+    - name: Install detect-secrets
+      run: |
+        python -m pip install --upgrade pip
+        pip install detect-secrets
+
+    - name: Scan for secrets
+      run: |
+        detect-secrets scan --baseline .secrets.baseline || true
+
+    - name: Check for new secrets
+      run: |
+        detect-secrets scan --baseline .secrets.baseline --list-all-plugins || true
+
+  django-security-check:
+    name: Django Security Check
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_DB: biashara_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v5
+
+    - name: Set up Python ${{ env.PYTHON_VERSION }}
+      uses: actions/setup-python@v6
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Create .env file
+      run: |
+        cat > .env << EOF
+        DEBUG=False
+        SECRET_KEY=ci-test-key-x9k2m4n6p8q1r3t5v7w0y2a4b6c8d1e3f5g7h9i2j4l6m8n0p1q3r5s7t9u2v4w6x8y0z
+        DATABASE_URL=postgresql://postgres:postgres@localhost:5432/biashara_test
+        ALLOWED_HOSTS=localhost
+        ENCRYPTION_KEY=GIuyq2tl19AU5uIbDPkuQ_IPZI8SaNC11Z2IBtLeICo=
+        EOF
+
+    - name: Run Django system checks
+      run: |
+        python manage.py check --deploy --fail-level WARNING
+
+    - name: Check for security issues in settings
+      run: |
+        python manage.py check --deploy
+
+  owasp-dependency-check:
+    name: OWASP Dependency Check
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v5
+
+    - name: Run OWASP Dependency-Check
+      uses: dependency-check/Dependency-Check_Action@main
+      with:
+        project: 'Biashara Bridges'
+        path: '.'
+        format: 'HTML'
+        out: 'reports'
+
+    - name: Upload OWASP report
+      uses: actions/upload-artifact@v5
+      if: always()
+      with:
+        name: owasp-dependency-check-report
+        path: reports
+        retention-days: 30

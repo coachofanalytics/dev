@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Find Investors{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4"><i class="bi bi-people"></i> Find Investors</h1>
+
+    <!-- Search Form -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-9">
+                    <input type="text" name="search" class="form-control" placeholder="Search by name, company or words in the bio..." aria-label="Search investors" value="{{ search }}">
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Search
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Investor Cards Grid -->
+    <div class="row">
+        {% if investors %}
+            {% for investor_profile in investors %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 shadow-sm investor-card">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex align-items-center mb-3">
+                            {% if investor_profile.profile_image %}
+                            <img src="{{ investor_profile.profile_image.url }}" alt="" class="rounded-circle me-3" width="60" height="60" style="object-fit: cover;">
+                            {% else %}
+                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3" style="width: 60px; height: 60px; font-size: 24px;">
+                                {% firstof investor_profile.user.first_name investor_profile.user.username as shown %}{{ shown|first|upper }}
+                            </div>
+                            {% endif %}
+                            <div>
+                                <h5 class="card-title mb-1">{% firstof investor_profile.user.get_full_name investor_profile.user.username %}</h5>
+                                {% if investor_profile.category %}
+                                <span class="badge bg-success">{{ investor_profile.category.name }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        {% if investor_profile.bio %}
+                        <p class="card-text text-muted flex-grow-1">
+                            {{ investor_profile.bio|truncatewords:25 }}
+                        </p>
+                        {% else %}
+                        <p class="card-text text-muted flex-grow-1 fst-italic">
+                            No bio available
+                        </p>
+                        {% endif %}
+
+                        <div class="mt-3">
+                            <a href="{% url 'profile' investor_profile.user.username %}" class="btn btn-primary btn-sm w-100">
+                                <i class="bi bi-eye"></i> View Profile
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    <i class="bi bi-info-circle"></i> No investors found matching your criteria.
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    {% include "includes/pagination.html" %}
+
+    <!-- Back to Dashboard Button -->
+    <div class="text-center mt-4">
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<style>
+    .investor-card {
+        transition: transform 0.2s, box-shadow 0.2s;
+        border: none;
+        border-radius: 0.5rem;
+    }
+
+    .investor-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+
+    .pagination .page-link {
+        color: #0d6efd;
+    }
+
+    .pagination .page-item.active .page-link {
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+    }
+</style>
+{% endblock %}

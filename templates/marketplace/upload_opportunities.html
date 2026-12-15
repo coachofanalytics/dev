@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Bulk Upload Opportunities - Biashara Bridges{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-cloud-upload me-2 text-primary"></i>Bulk Upload Opportunities
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+
+                    <p class="text-muted mb-4">
+                        Upload a CSV file containing your investment opportunities.
+                        <a href="#" class="text-decoration-none" data-bs-toggle="modal"
+                            data-bs-target="#templateModal">View CSV Template</a>
+                    </p>
+
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <label for="csv_file" class="form-label fw-bold">Select CSV File</label>
+                            <input type="file" class="form-control" id="csv_file" name="csv_file" accept=".csv"
+                                required>
+                            <div class="form-text">Max file size: 5MB. Format: .csv</div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary rounded-pill py-2">
+                                <i class="bi bi-upload me-2"></i>Upload Opportunities
+                            </button>
+                            <a href="{% url 'business_dashboard' %}"
+                                class="btn btn-outline-secondary rounded-pill py-2">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Template Modal -->
+<div class="modal fade" id="templateModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">CSV Template Format</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Your CSV file should have the following headers:</p>
+                <div class="bg-light p-3 rounded mb-3">
+                    <code>title, description, amount_seeking, minimum_investment, equity_percentage, industry, stage, deadline</code>
+                </div>
+                <h6>Example Row:</h6>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-sm small">
+                        <thead>
+                            <tr>
+                                <th>title</th>
+                                <th>amount_seeking</th>
+                                <th>minimum_investment</th>
+                                <th>equity_percentage</th>
+                                <th>industry</th>
+                                <th>stage</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>New Tech Expansion</td>
+                                <td>50000</td>
+                                <td>5000</td>
+                                <td>5.0</td>
+                                <td>Technology</td>
+                                <td>seed</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="alert alert-info small mt-3 mb-0">
+                    <i class="bi bi-info-circle me-1"></i> Values for <code>amount_seeking</code> and
+                    <code>minimum_investment</code> should be numbers (no currency symbols).
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

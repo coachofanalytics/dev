@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}Verify Transfer - Biashara Bridges{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --purple-start: #667eea;
+        --purple-end: #764ba2;
+    }
+
+    .gradient-text {
+        background: linear-gradient(135deg, var(--purple-start) 0%, var(--purple-end) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        color: #4a5bd0;
+    }
+
+    .verification-card {
+        border-radius: 20px;
+        border: none;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.1);
+        overflow: hidden;
+    }
+
+    .verification-header {
+        background: linear-gradient(135deg, var(--purple-start) 0%, var(--purple-end) 100%);
+        color: white;
+        padding: 2rem;
+        text-align: center;
+    }
+
+    .transfer-details {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 10px;
+        margin-bottom: 2rem;
+        border: 1px solid #e9ecef;
+    }
+
+    .btn-verify {
+        background: linear-gradient(135deg, var(--purple-start) 0%, var(--purple-end) 100%);
+        color: white;
+        border: none;
+        padding: 0.8rem 2rem;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+
+    .btn-verify:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+
+    .otp-input-container {
+        max-width: 300px;
+        margin: 0 auto;
+    }
+
+    .back-btn {
+        color: #59626a;
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+
+    .back-btn:hover {
+        color: #4a5bd0;
+    }
+
+    .resend-link {
+        color: #4a5bd0;
+        text-decoration: none;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="mb-4">
+                <a href="{% url 'payments:wallet_transfer' %}" class="back-btn">
+                    <i class="bi bi-arrow-left"></i> Change Transfer Details
+                </a>
+            </div>
+
+            <div class="card verification-card">
+                <div class="verification-header">
+                    <i class="bi bi-shield-lock mb-3" style="font-size: 3rem;"></i>
+                    <h3>Security Verification</h3>
+                    <p class="mb-0">Enter the 6-digit code sent to your email</p>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <div class="transfer-details text-center">
+                        <div class="text-muted small mb-1">Sending Amount</div>
+                        <h4 class="fw-bold mb-3">${{ amount|floatformat:"2g" }}</h4>
+                        <div class="text-muted small mb-1">Recipient</div>
+                        <div class="fw-semibold">{{ recipient_email }}{% if recipient_type %} ({{ recipient_type }} account){% endif %}</div>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="otp-input-container mb-4">
+                            {{ form.otp_code|as_crispy_field }}
+                        </div>
+
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-verify">
+                                <i class="bi bi-check-circle-fill me-2"></i> Complete Transfer
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="mt-4 text-center">
+                        <p class="text-muted small mb-1">Didn't receive the code?</p>
+                        <a href="{% url 'payments:wallet_transfer' %}" class="resend-link">
+                            Go back to resend code
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 text-center">
+                <p class="text-muted small">
+                    <i class="bi bi-info-circle me-1"></i>
+                    The verification code is valid for 10 minutes.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

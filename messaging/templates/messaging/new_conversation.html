@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}New Message to {{ recipient.get_full_name|default:recipient.username }} – Biashara Bridges{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 600px;">
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 py-3">
+            <h5 class="mb-0 fw-bold">
+                <i class="bi bi-pencil-square text-primary me-2"></i>
+                {% if existing_conversation %}
+                Continue Conversation with {{ recipient.get_full_name|default:recipient.username }}
+                {% else %}
+                New Message to {{ recipient.get_full_name|default:recipient.username }}
+                {% endif %}
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if existing_conversation %}
+            <div class="alert alert-info d-flex align-items-center gap-2">
+                <i class="bi bi-info-circle-fill"></i>
+                <span>You already have a conversation with this person.
+                    <a href="{% url 'messaging:conversation_detail' existing_conversation.pk %}">View existing conversation</a>
+                    or send a new message below.
+                </span>
+            </div>
+            {% endif %}
+
+            <!-- Recipient info -->
+            <div class="d-flex align-items-center gap-3 mb-4 p-3 bg-light rounded-3">
+                {% if recipient.profile.profile_image %}
+                <img src="{{ recipient.profile.profile_image.url }}" class="rounded-circle"
+                     width="48" height="48" style="object-fit:cover;" alt="{{ recipient.username }}">
+                {% else %}
+                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                     style="width:48px;height:48px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;font-size:1.2rem;">
+                    {{ recipient.username|first|upper }}
+                </div>
+                {% endif %}
+                <div>
+                    <div class="fw-semibold">{{ recipient.get_full_name|default:recipient.username }}</div>
+                    {% if recipient.profile.category %}
+                    <span class="badge
+                        {% if recipient.profile.category.slug == 'investor' %}bg-success
+                        {% elif recipient.profile.category.slug == 'business' %}bg-primary
+                        {% else %}bg-info{% endif %}">
+                        {{ recipient.profile.category.name }}
+                    </span>
+                    {% endif %}
+                    {% if recipient.profile.job_title %}
+                    <div class="small text-muted">{{ recipient.profile.job_title }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                {% if not existing_conversation %}
+                <div class="mb-3">
+                    <label for="subject" class="form-label fw-semibold">Subject</label>
+                    <input type="text" name="subject" id="subject" class="form-control"
+                           placeholder="e.g. Investment inquiry for Series A opportunity"
+                           value="{{ subject }}" maxlength="200">
+                </div>
+                {% endif %}
+                <div class="mb-3">
+                    <label for="body" class="form-label fw-semibold">Message</label>
+                    <textarea name="body" id="body" class="form-control" rows="6"
+                              placeholder="Write your message here..." required></textarea>
+                    <div class="form-text">Press Ctrl+Enter to send</div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-send-fill me-1"></i> Send Message
+                    </button>
+                    <a href="{% url 'messaging:inbox' %}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById('body').addEventListener('keydown', function(e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+            this.closest('form').submit();
+        }
+    });
+</script>
+{% endblock %}

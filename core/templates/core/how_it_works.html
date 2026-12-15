@@ -1,0 +1,656 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How It Works - Biashara Bridges | From Sign Up to Verified Investor</title>
+    <meta name="description"
+        content="Step-by-step guide to joining Biashara Bridges: registration, email verification, KYC document upload, staff review, and the four verification tiers that unlock investment and business access.">
+    <meta name="keywords"
+        content="how biashara bridges works, investment platform registration, kyc verification kenya, diaspora investor onboarding, verified investor process">
+    <meta name="author" content="Biashara Bridges LLC">
+    <meta name="robots" content="index, follow">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://biasharabridges.com/how-it-works/">
+    <meta property="og:title" content="How It Works - Biashara Bridges">
+    <meta property="og:description"
+        content="Your journey from sign up to verified access on the Biashara Bridges platform.">
+    <meta property="og:image" content="{% static 'core/images/services/investment.jpg' %}">
+
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:title" content="How Biashara Bridges Works">
+    <meta property="twitter:description" content="Five simple steps from sign up to verified platform access.">
+    <meta property="twitter:image" content="{% static 'core/images/services/investment.jpg' %}">
+
+    <link rel="icon" type="image/x-icon" href="{% static 'core/images/landing/favicon.jpg' %}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" integrity="sha384-4LISF5TTJX/fLmGSxO53rV4miRxdg84mZsxmO8Rx5jGtp/LbrixFETvWa5a6sESd" crossorigin="anonymous">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" integrity="sha384-/rJKQnzOkEo+daG0jMjU1IwwY9unxt1NBw3Ef2fmOJ3PW/TfAg2KXVoWwMZQZtw9" crossorigin="anonymous">
+    <link rel="stylesheet" href="{% static 'core/css/landing.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/pages.css' %}">
+
+    <style>
+        /* Flow diagram styles */
+        .flow-step {
+            background: #fff;
+            border-radius: 1rem;
+            padding: 2rem 1.5rem;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+            height: 100%;
+            position: relative;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .flow-step:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        .flow-step .step-number {
+            position: absolute;
+            top: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #fff;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            box-shadow: 0 6px 16px rgba(26, 26, 46, 0.4);
+        }
+
+        .flow-step .step-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            margin: 0.75rem auto 1rem auto;
+        }
+
+        .flow-step.s1 .step-icon { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; }
+        .flow-step.s2 .step-icon { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: #fff; }
+        .flow-step.s3 .step-icon { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: #fff; }
+        .flow-step.s4 .step-icon { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: #fff; }
+        .flow-step.s5 .step-icon { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: #fff; }
+
+        .flow-step h5 { font-weight: 700; color: #1a1a2e; }
+        .flow-step .sub-bullet { font-size: 0.85rem; color: #59626a; }
+        .flow-step .sub-bullet i { color: #43a047; }
+
+        /* Arrow connector — only on lg+ */
+        .flow-connector {
+            display: none;
+        }
+
+        @media (min-width: 992px) {
+            .flow-connector {
+                display: block;
+                position: absolute;
+                top: 50%;
+                right: -16px;
+                transform: translateY(-50%);
+                color: #cbd5e0;
+                font-size: 1.75rem;
+                z-index: 2;
+            }
+        }
+
+        /* Verification tier cards */
+        .tier-card {
+            border-radius: 1rem;
+            padding: 2rem 1.5rem;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .tier-card:hover { transform: translateY(-4px); }
+
+        .tier-card .tier-badge {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .tier-basic { background: #f8f9fa; border: 2px solid #e9ecef; }
+        .tier-basic .tier-badge { background: #e9ecef; color: #495057; }
+
+        .tier-standard { background: #e7f5ff; border: 2px solid #74c0fc; }
+        .tier-standard .tier-badge { background: #74c0fc; color: #fff; }
+
+        .tier-enhanced { background: #fff4e6; border: 2px solid #ffa94d; }
+        .tier-enhanced .tier-badge { background: #ffa94d; color: #fff; }
+
+        .tier-premium {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 2px solid #1a1a2e;
+            color: #fff;
+        }
+        .tier-premium .tier-badge { background: rgba(255, 215, 0, 0.2); color: #ffd700; }
+        .tier-premium h5 { color: #fff; }
+        .tier-premium .tier-meta { color: rgba(255, 255, 255, 0.8); }
+        .tier-premium ul li { color: rgba(255, 255, 255, 0.9); }
+
+        .tier-card h5 { font-weight: 700; margin-bottom: 0.25rem; }
+        .tier-card .tier-meta { font-size: 0.85rem; margin-bottom: 1rem; }
+        .tier-card ul { padding-left: 0; list-style: none; font-size: 0.9rem; }
+        .tier-card ul li { margin-bottom: 0.4rem; padding-left: 1.5rem; position: relative; }
+        .tier-card ul li::before {
+            content: '\2713';
+            position: absolute;
+            left: 0;
+            font-weight: 700;
+            color: #43a047;
+        }
+        .tier-premium ul li::before { color: #ffd700; }
+
+        /* Document type pills */
+        .doc-pill {
+            background: #fff;
+            border: 1.5px solid #e9ecef;
+            border-radius: 999px;
+            padding: 0.6rem 1.2rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            color: #333;
+            transition: all 0.2s ease;
+        }
+
+        .doc-pill:hover {
+            border-color: #1a1a2e;
+            background: #f8f9fa;
+            transform: translateY(-2px);
+        }
+
+        .doc-pill i { color: #4a5bd0; font-size: 1.1rem; }
+
+        /* Role cards */
+        .role-card {
+            background: #fff;
+            border-radius: 1rem;
+            padding: 2rem;
+            height: 100%;
+            border-top: 5px solid;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .role-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        .role-investor { border-top-color: #28a745; }
+        .role-business { border-top-color: #1e3a8a; }
+        .role-individual { border-top-color: #17a2b8; }
+
+        .role-card .role-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+        .role-investor .role-icon { color: #28a745; }
+        .role-business .role-icon { color: #1e3a8a; }
+        .role-individual .role-icon { color: #17a2b8; }
+
+        .role-card h4 { font-weight: 700; color: #1a1a2e; }
+
+        /* FAQ styling */
+        .faq-accordion .accordion-button {
+            font-weight: 600;
+            color: #1a1a2e;
+        }
+
+        .faq-accordion .accordion-button:not(.collapsed) {
+            background: rgba(26, 26, 46, 0.05);
+            color: #1a1a2e;
+        }
+
+        /* Timeline indicator (the little banner at the top of the flow section) */
+        .time-banner {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: #044128;
+            padding: 0.75rem 1.25rem;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* Final CTA */
+        .final-cta {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 1.5rem;
+            padding: 3rem 2rem;
+            color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    {% include 'includes/public_navbar.html' with active_tab='how_it_works' %}
+
+    <!-- Page Hero -->
+    <section class="page-hero"
+        style="background: linear-gradient(rgba(17, 21, 24, 0.85), rgba(17, 21, 24, 0.85)), url('{% static 'core/images/services/investment.jpg' %}') center/cover;">
+        <div class="container">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'core:landing' %}">Home</a></li>
+                    <li class="breadcrumb-item active">How It Works</li>
+                </ol>
+            </nav>
+            <h1 class="display-4 fw-bold text-white">Your Journey on Biashara Bridges</h1>
+            <p class="lead text-white-50 mb-3">From sign up to verified access &mdash; a transparent, secure process designed to
+                protect investors and businesses alike.</p>
+            <div class="time-banner">
+                <i class="bi bi-clock-history"></i>
+                Typical onboarding takes 24&ndash;48 hours after document upload
+            </div>
+        </div>
+    </section>
+
+    <!-- 5-Step Flow -->
+    <section class="py-5 bg-light">
+        <div class="container">
+            <div class="text-center mb-5" data-aos="fade-up">
+                <h2 class="display-6 fw-bold">Five Steps to Get Started</h2>
+                <p class="text-muted">We've kept it simple &mdash; here's exactly what happens from the moment you click "Register".</p>
+            </div>
+
+            <div class="row g-4 g-lg-3 pt-4 position-relative">
+                <!-- Step 1 -->
+                <div class="col-md-6 col-lg position-relative" data-aos="fade-up" data-aos-delay="0">
+                    <div class="flow-step s1">
+                        <div class="step-number">1</div>
+                        <div class="step-icon"><i class="bi bi-person-plus-fill"></i></div>
+                        <h5 class="text-center">Sign Up</h5>
+                        <p class="text-muted small mb-3">Create your account with basic details and choose your role on the platform.</p>
+                        <div class="sub-bullet mb-1"><i class="bi bi-check-circle-fill me-1"></i> First &amp; last name</div>
+                        <div class="sub-bullet mb-1"><i class="bi bi-check-circle-fill me-1"></i> Email address</div>
+                        <div class="sub-bullet mb-1"><i class="bi bi-check-circle-fill me-1"></i> Category: Investor / Business / Individual</div>
+                        <div class="sub-bullet mb-1"><i class="bi bi-check-circle-fill me-1"></i> Secure password</div>
+                        <div class="sub-bullet"><i class="bi bi-shield-check text-success me-1"></i> Or sign up with Google</div>
+                    </div>
+                    <i class="bi bi-chevron-right flow-connector"></i>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="col-md-6 col-lg position-relative" data-aos="fade-up" data-aos-delay="100">
+                    <div class="flow-step s2">
+                        <div class="step-number">2</div>
+                        <div class="step-icon"><i class="bi bi-envelope-check-fill"></i></div>
+                        <h5 class="text-center">Verify Email</h5>
+                        <p class="text-muted small mb-3">We send a verification link to your inbox. Click it to activate your account.</p>
+                        <div class="sub-bullet mb-1"><i class="bi bi-check-circle-fill me-1"></i> Link arrives within seconds</div>
+                        <div class="sub-bullet mb-1"><i class="bi bi-check-circle-fill me-1"></i> Valid for a limited time</div>
+                        <div class="sub-bullet"><i class="bi bi-check-circle-fill me-1"></i> Didn't arrive? Resend available</div>
+                    </div>
+                    <i class="bi bi-chevron-right flow-connector"></i>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="col-md-6 col-lg position-relative" data-aos="fade-up" data-aos-delay="200">
+                    <div class="flow-step s3">
+                        <div class="step-number">3</div>
+                        <div class="step-icon"><i class="bi bi-person-badge-fill"></i></div>
+                        <h5 class="text-center">Complete Profile</h5>
+                        <p class="text-muted small mb-3">Tell us a bit more about you so we can tailor your experience and reach you if needed.</p>
+                        <div class="sub-bullet mb-1"><i class="bi bi-check-circle-fill me-1"></i> Phone number (with country code)</div>
+                        <div class="sub-bullet mb-1"><i class="bi bi-check-circle-fill me-1"></i> Country of residence</div>
+                        <div class="sub-bullet"><i class="bi bi-check-circle-fill me-1"></i> Optional starter document</div>
+                    </div>
+                    <i class="bi bi-chevron-right flow-connector"></i>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="col-md-6 col-lg position-relative" data-aos="fade-up" data-aos-delay="300">
+                    <div class="flow-step s4">
+                        <div class="step-number">4</div>
+                        <div class="step-icon"><i class="bi bi-cloud-upload-fill"></i></div>
+                        <h5 class="text-center">Upload KYC Documents</h5>
+                        <p class="text-muted small mb-3">Upload the documents we need to verify your identity and background. Your files are encrypted at rest.</p>
+                        <div class="sub-bullet mb-1"><i class="bi bi-check-circle-fill me-1"></i> National ID / Passport / Driver's License</div>
+                        <div class="sub-bullet mb-1"><i class="bi bi-check-circle-fill me-1"></i> Proof of address (optional)</div>
+                        <div class="sub-bullet mb-1"><i class="bi bi-check-circle-fill me-1"></i> Business docs if you're a company</div>
+                        <div class="sub-bullet"><i class="bi bi-shield-lock-fill text-success me-1"></i> End-to-end encrypted</div>
+                    </div>
+                    <i class="bi bi-chevron-right flow-connector"></i>
+                </div>
+
+                <!-- Step 5 -->
+                <div class="col-md-6 col-lg position-relative" data-aos="fade-up" data-aos-delay="400">
+                    <div class="flow-step s5">
+                        <div class="step-number">5</div>
+                        <div class="step-icon"><i class="bi bi-patch-check-fill"></i></div>
+                        <h5 class="text-center">Staff Review &amp; Access</h5>
+                        <p class="text-muted small mb-3">Our compliance team reviews your submission. Once approved, your verification level updates automatically and full access is unlocked.</p>
+                        <div class="sub-bullet mb-1"><i class="bi bi-check-circle-fill me-1"></i> Review status visible in your dashboard</div>
+                        <div class="sub-bullet mb-1"><i class="bi bi-check-circle-fill me-1"></i> Email notification on decision</div>
+                        <div class="sub-bullet"><i class="bi bi-check-circle-fill me-1"></i> If rejected, clear reason provided</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Verification Tiers -->
+    <section class="py-5" id="tiers">
+        <div class="container">
+            <div class="text-center mb-5" data-aos="fade-up">
+                <h2 class="display-6 fw-bold">Four Verification Tiers</h2>
+                <p class="text-muted">Each tier unlocks progressively higher transaction limits and platform capabilities. Start at Basic and
+                    climb as you complete each verification step.</p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="0">
+                    <div class="tier-card tier-basic">
+                        <div class="tier-badge"><i class="bi bi-1-circle-fill"></i></div>
+                        <h5>Basic</h5>
+                        <div class="tier-meta">Email verified</div>
+                        <ul>
+                            <li>Account access</li>
+                            <li>Browse marketplace</li>
+                            <li>View investor / business profiles</li>
+                            <li>Limited transaction ability</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="100">
+                    <div class="tier-card tier-standard">
+                        <div class="tier-badge"><i class="bi bi-2-circle-fill"></i></div>
+                        <h5>Standard</h5>
+                        <div class="tier-meta">+ ID document verified</div>
+                        <ul>
+                            <li>Everything in Basic</li>
+                            <li>Ability to invest</li>
+                            <li>Raised daily transaction limits</li>
+                            <li>Apply for opportunities</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="200">
+                    <div class="tier-card tier-enhanced">
+                        <div class="tier-badge"><i class="bi bi-3-circle-fill"></i></div>
+                        <h5>Enhanced</h5>
+                        <div class="tier-meta">+ Proof of address verified</div>
+                        <ul>
+                            <li>Everything in Standard</li>
+                            <li>Receive investment (if business)</li>
+                            <li>Larger transaction ceilings</li>
+                            <li>Cross-border transfers</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="300">
+                    <div class="tier-card tier-premium">
+                        <div class="tier-badge"><i class="bi bi-star-fill"></i></div>
+                        <h5>Premium</h5>
+                        <div class="tier-meta">+ Full KYC (phone &amp; business verified)</div>
+                        <ul>
+                            <li>Everything in Enhanced</li>
+                            <li>Highest daily limits (up to $100,000)</li>
+                            <li>Priority compliance support</li>
+                            <li>Full platform capabilities</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Accepted Documents -->
+    <section class="py-5 bg-light">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-5 mb-4 mb-lg-0" data-aos="fade-right">
+                    <h2 class="display-6 fw-bold">Documents We Accept</h2>
+                    <p class="text-muted">Upload clear photos or scans of any of the documents below. Our review team verifies each submission
+                        manually for quality and authenticity.</p>
+                    <div class="d-flex align-items-center gap-2 mt-4 flex-wrap">
+                        <span class="badge bg-dark">PDF</span>
+                        <span class="badge bg-dark">JPG</span>
+                        <span class="badge bg-dark">PNG</span>
+                        <span class="badge bg-dark">DOC</span>
+                        <span class="badge bg-dark">DOCX</span>
+                        <span class="text-muted small">&middot; Max 10&nbsp;MB per file</span>
+                    </div>
+                </div>
+                <div class="col-lg-7" data-aos="fade-left">
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="doc-pill"><i class="bi bi-person-vcard"></i> National ID</span>
+                        <span class="doc-pill"><i class="bi bi-airplane"></i> Passport</span>
+                        <span class="doc-pill"><i class="bi bi-car-front"></i> Driver's License</span>
+                        <span class="doc-pill"><i class="bi bi-building-fill-check"></i> Business Registration</span>
+                        <span class="doc-pill"><i class="bi bi-receipt"></i> Tax Certificate</span>
+                        <span class="doc-pill"><i class="bi bi-house-door"></i> Proof of Address (utility bill)</span>
+                        <span class="doc-pill"><i class="bi bi-bank"></i> Bank Statement</span>
+                        <span class="doc-pill"><i class="bi bi-file-earmark-text"></i> Other supporting docs</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Path by Role -->
+    <section class="py-5">
+        <div class="container">
+            <div class="text-center mb-5" data-aos="fade-up">
+                <h2 class="display-6 fw-bold">What Happens After You're Verified</h2>
+                <p class="text-muted">Your dashboard and available actions depend on the role you chose at sign up.</p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-4" data-aos="fade-up" data-aos-delay="0">
+                    <div class="role-card role-investor">
+                        <div class="role-icon"><i class="bi bi-graph-up-arrow"></i></div>
+                        <h4>Investor</h4>
+                        <p class="text-muted">Discover and fund verified African businesses.</p>
+                        <ul class="list-unstyled mt-3">
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Browse vetted investment opportunities</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Set investment preferences &amp; criteria</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Track ROI and portfolio performance</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Direct messaging with businesses</li>
+                        </ul>
+                        <a href="{% url 'onboarding:register' %}?category=investor" class="btn btn-success w-100 mt-3">
+                            <i class="bi bi-person-plus"></i> Get Started as Investor
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
+                    <div class="role-card role-business">
+                        <div class="role-icon"><i class="bi bi-building"></i></div>
+                        <h4>Business</h4>
+                        <p class="text-muted">Raise capital and find skilled talent for growth.</p>
+                        <ul class="list-unstyled mt-3">
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Post investment opportunities</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>List job openings</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Connect with diaspora investors</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Manage funding rounds &amp; cap table</li>
+                        </ul>
+                        <a href="{% url 'onboarding:register' %}?category=business" class="btn btn-primary w-100 mt-3" style="background:#1e3a8a;border-color:#1e3a8a;">
+                            <i class="bi bi-person-plus"></i> Get Started as Business
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-lg-4" data-aos="fade-up" data-aos-delay="200">
+                    <div class="role-card role-individual">
+                        <div class="role-icon"><i class="bi bi-person-workspace"></i></div>
+                        <h4>Individual</h4>
+                        <p class="text-muted">Find jobs and explore micro-investment opportunities.</p>
+                        <ul class="list-unstyled mt-3">
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Apply for jobs across Africa</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Explore small-ticket investments</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Build a professional profile</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Network with businesses &amp; peers</li>
+                        </ul>
+                        <a href="{% url 'onboarding:register' %}?category=individual" class="btn btn-info w-100 mt-3 text-white">
+                            <i class="bi bi-person-plus"></i> Get Started as Individual
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="py-5 bg-light" id="faq">
+        <div class="container">
+            <div class="text-center mb-5" data-aos="fade-up">
+                <h2 class="display-6 fw-bold">Frequently Asked Questions</h2>
+                <p class="text-muted">Everything you might be wondering before you get started.</p>
+            </div>
+
+            <div class="row justify-content-center">
+                <div class="col-lg-8" data-aos="fade-up">
+                    <div class="accordion faq-accordion" id="faqAccordion">
+                        <div class="accordion-item">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                    How long does KYC review take?
+                                </button>
+                            </h3>
+                            <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body text-muted">
+                                    Most document submissions are reviewed within 24&ndash;48 business hours. You'll receive an email the moment
+                                    your status changes, and the review status is always visible on your dashboard.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                                    What happens if my document is rejected?
+                                </button>
+                            </h3>
+                            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body text-muted">
+                                    You'll receive a clear rejection reason (e.g. image blurry, document expired, name mismatch). Simply re-upload a
+                                    corrected document from your KYC dashboard. There's no penalty for re-submission.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                                    How is my personal data protected?
+                                </button>
+                            </h3>
+                            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body text-muted">
+                                    All uploaded documents are encrypted at rest. Only trained compliance staff can access review queues, every
+                                    action is logged in an immutable audit trail, and you can request full data export or deletion at any time
+                                    under our GDPR-compliant controls.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                                    Can I sign up with Google instead of email?
+                                </button>
+                            </h3>
+                            <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body text-muted">
+                                    Yes. On the registration page you'll see a "Sign up with Google" option. You'll still be asked to pick your
+                                    category (Investor / Business / Individual) and complete KYC, but the email-verification step is skipped.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5">
+                                    Can I upgrade my verification tier later?
+                                </button>
+                            </h3>
+                            <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body text-muted">
+                                    Absolutely. Start at Basic after verifying your email, then upload documents whenever you're ready to move up.
+                                    Each approved document automatically upgrades your tier and raises your transaction limits &mdash; no need to
+                                    re-register.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq6">
+                                    I didn't receive the verification email &mdash; what do I do?
+                                </button>
+                            </h3>
+                            <div id="faq6" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body text-muted">
+                                    First, check your spam / promotions folder. If it still hasn't arrived after a few minutes, visit the
+                                    <a href="{% url 'onboarding:resend_verification' %}">resend verification page</a> to request a new link, or
+                                    <a href="{% url 'core:contact' %}">contact support</a>.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="py-5">
+        <div class="container">
+            <div class="final-cta text-center" data-aos="zoom-in">
+                <h2 class="display-5 fw-bold mb-3 text-white">Ready to begin your journey?</h2>
+                <p class="lead mb-4" style="color: rgba(255,255,255,0.8);">Create your free account today. It takes less than two minutes to
+                    sign up, and your verified access follows shortly after.</p>
+                <div class="d-flex gap-3 justify-content-center flex-wrap">
+                    <a href="{% url 'onboarding:register' %}" class="btn btn-light btn-lg px-4">
+                        <i class="bi bi-person-plus-fill me-2"></i>Create Account
+                    </a>
+                    <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+                    </a>
+                </div>
+                <p class="text-white-50 small mt-4 mb-0">
+                    Have questions? <a href="{% url 'core:contact' %}" class="text-white">Talk to our team</a>.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    {% include 'includes/footer.html' %}
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js" integrity="sha384-wziAfh6b/qT+3LrqebF9WeK4+J5sehS6FA10J1t3a866kJ/fvU5UwofWnQyzLtwu" crossorigin="anonymous"></script>
+    <script>
+        AOS.init({ duration: 800, once: true });
+    </script>
+</body>
+
+</html>

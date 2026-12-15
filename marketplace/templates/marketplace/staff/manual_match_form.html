@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-link-45deg"></i> Create Manual Match</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label">Investor</label>
+                            {{ form.investor }}
+                            {% if form.investor.errors %}
+                                <div class="text-danger">{{ form.investor.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Investment Opportunity</label>
+                            {{ form.opportunity }}
+                            {% if form.opportunity.errors %}
+                                <div class="text-danger">{{ form.opportunity.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Match Score</label>
+                            {{ form.match_score }}
+                            <small class="form-text text-muted">{{ form.match_score.help_text }}</small>
+                            {% if form.match_score.errors %}
+                                <div class="text-danger">{{ form.match_score.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Admin Notes (Required)</label>
+                            {{ form.admin_notes }}
+                            <small class="form-text text-muted">{{ form.admin_notes.help_text }}</small>
+                            {% if form.admin_notes.errors %}
+                                <div class="text-danger">{{ form.admin_notes.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                        {% endif %}
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Create Match
+                            </button>
+                            <a href="{% url 'marketplace:manual_match_list' %}" class="btn btn-secondary">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

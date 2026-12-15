@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Payment Status - Biashara Bridges{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 560px;">
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4 text-center">
+            <div id="state-pending" {% if transaction.status != "pending" %}hidden{% endif %}>
+                <div class="spinner-border text-primary mb-3" role="status" aria-hidden="true"></div>
+                <h1 class="h4">Confirming your payment</h1>
+                <p class="text-muted mb-0">
+                    We are checking with Pesapal. This page updates by itself; it usually takes
+                    under a minute after you pay.
+                </p>
+            </div>
+
+            <div id="state-completed" {% if transaction.status != "completed" %}hidden{% endif %}>
+                <i class="bi bi-check-circle-fill text-success" style="font-size: 3rem;"></i>
+                <h1 class="h4 mt-2">Payment confirmed</h1>
+                <p class="text-muted" id="completed-text">
+                    {% if purpose == "deposit" %}
+                        {{ transaction.currency }} {{ transaction.amount }} has been added to your wallet.
+                    {% else %}
+                        Your payment for {{ plan_name|default:"your subscription" }} was received.
+                    {% endif %}
+                </p>
+                <p class="text-warning small" id="completed-note" hidden></p>
+            </div>
+
+            <div id="state-failed" {% if transaction.status != "failed" and transaction.status != "cancelled" %}hidden{% endif %}>
+                <i class="bi bi-x-circle-fill text-danger" style="font-size: 3rem;"></i>
+                <h1 class="h4 mt-2">Payment not completed</h1>
+                <p class="text-muted" id="failed-text">
+                    {{ transaction.metadata.failure_reason|default:"Pesapal did not confirm this payment. You have not been charged by us." }}
+                </p>
+            </div>
+
+            <dl class="row text-start small mt-4 mb-0">
+                <dt class="col-5 text-muted fw-normal">Amount</dt>
+                <dd class="col-7">{{ transaction.currency }} {{ transaction.amount }}</dd>
+                <dt class="col-5 text-muted fw-normal">Reference</dt>
+                <dd class="col-7"><code>{{ transaction.transaction_id }}</code></dd>
+            </dl>
+
+            <div class="mt-4 d-flex gap-2 justify-content-center flex-wrap">
+                <a href="{{ next_url }}" class="btn btn-primary" id="continue-btn">Continue</a>
+                <a href="{% url 'payments:transaction_history' %}" class="btn btn-outline-secondary">Transactions</a>
+            </div>
+            <p class="text-muted small mt-3 mb-0" id="slow-note" hidden>
+                Still waiting for Pesapal. You can leave this page; your wallet updates
+                automatically once the payment is confirmed.
+                {% if transaction.pesapal_expires_at %}
+                If it doesn't go through, it will be cancelled automatically in
+                {{ transaction.pesapal_expires_at|timeuntil }}.
+                {% endif %}
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    // If Pesapal finished inside our embedded checkout frame, show this page
+    // full-window instead of nested in the checkout page (same origin, allowed).
+    if (window.top !== window.self) {
+        window.top.location.href = window.location.href;
+        return;
+    }
+    const checkUrl = "{% url 'payments:pesapal_status_json' transaction.transaction_id %}";
+    const show = (id) => {
+        ['pending', 'completed', 'failed'].forEach(s => {
+            document.getElementById('state-' + s).hidden = (s !== id);
+        });
+    };
+    let attempts = 0;
+    const maxAttempts = 24; // about two minutes at 5s
+
+    async function poll() {
+        attempts += 1;
+        try {
+            const res = await fetch(checkUrl, {headers: {'Accept': 'application/json'}});
+            if (res.ok) {
+                const data = await res.json();
+                document.getElementById('continue-btn').href = data.next_url;
+                if (data.status === 'completed') {
+                    show('completed');
+                    if (data.note) {
+                        const note = document.getElementById('completed-note');
+                        note.textContent = data.note;
+                        note.hidden = false;
+                    } else if (data.subscription_activated) {
+                        document.getElementById('completed-text').textContent =
+                            'Your subscription is now active.';
+                    }
+                    return;
+                }
+                if (data.status === 'failed' || data.status === 'cancelled') {
+                    show('failed');
+                    if (data.failure_reason) {
+                        document.getElementById('failed-text').textContent = data.failure_reason;
+                    }
+                    return;
+                }
+            }
+        } catch (e) { /* network blip: keep polling */ }
+        if (attempts < maxAttempts) {
+            setTimeout(poll, 5000);
+        } else {
+            document.getElementById('slow-note').hidden = false;
+        }
+    }
+
+    {% if transaction.status == "pending" or transaction.status == "completed" %}
+    poll();
+    {% endif %}
+})();
+</script>
+{% endblock %}

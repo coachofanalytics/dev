@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}My Data - Biashara Bridges{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="h2 mb-4">My Data</h1>
+
+    <div class="card mb-4"><div class="card-body">
+        <h2 class="h5">Download my data</h2>
+        <p>A file with your profile, business details, investments, jobs, payments, messages you sent and your account history.</p>
+        <form method="post" action="{% url 'download_my_data' %}">{% csrf_token %}<button class="btn btn-primary"><i class="bi bi-download me-1"></i>Download</button></form>
+    </div></div>
+
+    <div class="card border-danger"><div class="card-body">
+        <h2 class="h5">Delete my account</h2>
+        {% if deletion %}
+        <p>Your account will be deleted on <strong>{{ deletion.scheduled_deletion_at|date:"j F Y" }}</strong>.</p>
+        <form method="post" action="{% url 'cancel_deletion' %}">{% csrf_token %}<button class="btn btn-success">Keep my account</button></form>
+        {% elif has_money %}
+        <p class="mb-0">Your wallet holds {{ wallet.balance }} {{ wallet.currency }}. Please use or send the money first, then come back.</p>
+        {% else %}
+        <p>After {{ grace_days }} days we remove your profile, documents, offers, jobs, applications and the text of your messages. Payments are kept for the accounts, without your name. You can change your mind until then.</p>
+        <form method="post" action="{% url 'request_deletion' %}" class="row g-3">
+            {% csrf_token %}
+            {% if has_password %}<div class="col-md-4"><label class="form-label" for="password">Your password</label><input type="password" class="form-control" id="password" name="password" autocomplete="current-password" required></div>{% endif %}
+            <div class="col-md-4"><label class="form-label" for="confirm">Type DELETE to confirm</label><input type="text" class="form-control" id="confirm" name="confirm" autocomplete="off" required></div>
+            <div class="col-md-4 d-flex align-items-end"><button class="btn btn-danger">Delete my account</button></div>
+        </form>
+        {% endif %}
+    </div></div>
+</div>
+{% endblock %}

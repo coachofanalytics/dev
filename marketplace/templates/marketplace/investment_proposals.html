@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Investment Proposals - Biashara Bridges{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="h2 mb-4">Investment Proposals</h1>
+    {% for proposal in waiting %}
+    <div class="card mb-3 border-success">
+        <div class="card-body">
+            <div class="d-flex justify-content-between flex-wrap gap-2">
+                <div>
+                    <h2 class="h5 mb-1">${{ proposal.amount|floatformat:"2g" }} for {{ proposal.equity_percentage }}% <span class="text-muted fw-normal">in <a href="{{ proposal.opportunity.get_absolute_url }}">{{ proposal.opportunity.title }}</a></span></h2>
+                    <div class="small text-muted">From <a href="{% url 'profile' proposal.investor.username %}">{% firstof proposal.investor.get_full_name proposal.investor.username %}</a>, {{ proposal.commitment_date|date:"j F Y" }}. ${{ proposal.opportunity.amount_remaining|floatformat:"2g" }} of the round is still open.</div>
+                </div>
+                <form method="post" action="{% url 'marketplace:answer_proposal' proposal.id %}" class="d-flex gap-2 align-items-start">
+                    {% csrf_token %}
+                    <button name="answer" value="accept" class="btn btn-success" onclick="return confirm('Accept this proposal? The investor will be told.');">Accept</button>
+                    <button name="answer" value="decline" class="btn btn-outline-danger" onclick="return confirm('Decline this proposal? This cannot be undone.');">Decline</button>
+                    <a href="{% url 'messaging:new_conversation' proposal.investor.username %}" class="btn btn-outline-secondary">Message</a>
+                </form>
+            </div>
+            {% if proposal.notes %}<p class="mt-3 mb-0" style="white-space: pre-line;">{{ proposal.notes }}</p>{% endif %}
+        </div>
+    </div>
+    {% empty %}
+    <div class="alert alert-info">No proposals are waiting for your answer.</div>
+    {% endfor %}
+
+    {% if answered %}
+    <h2 class="h4 mt-5">Answered</h2>
+    <div class="table-responsive">
+        <table class="table bg-white">
+            <thead><tr><th>Date</th><th>Offer</th><th>Investor</th><th class="text-end">Amount</th><th class="text-end">Equity</th><th>Status</th></tr></thead>
+            <tbody>
+                {% for proposal in answered %}
+                <tr><td>{{ proposal.commitment_date|date:"j M Y" }}</td><td>{{ proposal.opportunity.title }}</td><td>{% firstof proposal.investor.get_full_name proposal.investor.username %}</td><td class="text-end">${{ proposal.amount|floatformat:"2g" }}</td><td class="text-end">{{ proposal.equity_percentage }}%</td><td>{{ proposal.get_status_display }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

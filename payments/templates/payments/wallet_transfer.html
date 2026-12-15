@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}Transfer Funds - Biashara Bridges{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --purple-start: #667eea;
+        --purple-end: #764ba2;
+    }
+
+    .gradient-text {
+        background: linear-gradient(135deg, var(--purple-start) 0%, var(--purple-end) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        color: #4a5bd0;
+        /* Fallback */
+    }
+
+    .transfer-card {
+        border-radius: 20px;
+        border: none;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.1);
+        overflow: hidden;
+    }
+
+    .transfer-header {
+        background: linear-gradient(135deg, var(--purple-start) 0%, var(--purple-end) 100%);
+        color: white;
+        padding: 2rem;
+        text-align: center;
+    }
+
+    .balance-badge {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-weight: 600;
+        display: inline-block;
+        margin-top: 1rem;
+    }
+
+    .btn-transfer {
+        background: linear-gradient(135deg, var(--purple-start) 0%, var(--purple-end) 100%);
+        color: white;
+        border: none;
+        padding: 0.8rem 2rem;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+
+    .btn-transfer:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+
+    .form-control:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.25);
+    }
+
+    .back-btn {
+        color: #59626a;
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+
+    .back-btn:hover {
+        color: #4a5bd0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="mb-4">
+                <a href="{% url 'payments:wallet_dashboard' %}" class="back-btn">
+                    <i class="bi bi-arrow-left"></i> Back to Wallet
+                </a>
+            </div>
+
+            <div class="card transfer-card">
+                <div class="transfer-header">
+                    <i class="bi bi-arrow-left-right mb-3" style="font-size: 3rem;"></i>
+                    <h3>Transfer Funds</h3>
+                    <p class="mb-0">Send money instantly to other users</p>
+                    <div class="balance-badge">
+                        Current Balance: ${{ wallet.balance|floatformat:"2g" }}
+                    </div>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form method="post">
+                        {% csrf_token %}
+                        {{ form|crispy }}
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-transfer">
+                                <i class="bi bi-send-fill me-2"></i> Confirm Transfer
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="mt-4 text-center">
+                <p class="text-muted small">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Transfers are instant and non-reversible. Please ensure the recipient's email is correct.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

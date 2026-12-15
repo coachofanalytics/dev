@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Bad Request - Biashara Bridges{% endblock %}
+{% block meta_description %}The request could not be understood by the server.{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-5 text-center">
+                    <div class="mb-4">
+                        <i class="bi bi-exclamation-diamond display-1 text-warning"></i>
+                    </div>
+                    <h1 class="display-1 fw-bold mb-0 text-warning" style="letter-spacing: -2px;">400</h1>
+                    <h2 class="h3 mb-3 text-muted">Bad Request</h2>
+                    <p class="mb-4">
+                        We couldn't process your request. It may be malformed or missing required information.
+                        Try refreshing the page or returning home.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2 justify-content-center">
+                        <a href="{% url 'core:landing' %}" class="btn btn-primary">
+                            <i class="bi bi-house"></i> Home
+                        </a>
+                        <button type="button" class="btn btn-outline-secondary" onclick="history.back()">
+                            <i class="bi bi-arrow-left"></i> Go Back
+                        </button>
+                        <a href="{% url 'core:contact' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-envelope"></i> Contact Support
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

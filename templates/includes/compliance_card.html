@@ -1,0 +1,76 @@
+{% if risk_assessment %}
+<div class="row mb-4">
+    <div class="col-12">
+        {% if risk_assessment.score < 60 %} <!-- High Risk Warning -->
+            <div class="modern-card" style="border-left: 5px solid #dc3545; background-color: #fff5f5;">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-2 text-center mb-3 mb-md-0">
+                            <div class="position-relative d-inline-block">
+                                <div
+                                    style="width: 80px; height: 80px; border-radius: 50%; border: 6px solid #dc3545; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: bold; color: #dc3545; background: white;">
+                                    {{ risk_assessment.score }}
+                                </div>
+                            </div>
+                            <div class="small fw-bold text-danger mt-1">High Risk</div>
+                        </div>
+                        <div class="col-md-7 mb-3 mb-md-0">
+                            <h5 class="text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Action Required:
+                                Improve Trust Score</h5>
+                            <p class="mb-2 text-dark">Your account trust score is too low. You have limited access to
+                                features until you resolve the following:</p>
+                            <ul class="list-unstyled mb-0">
+                                {% for rec in risk_assessment.recommendations|slice:":3" %}
+                                <li class="text-secondary mb-1"><i class="bi bi-x-circle-fill text-danger me-2"></i>{{ rec }}</li>
+                                {% empty %}
+                                <li class="text-secondary mb-1"><i
+                                        class="bi bi-x-circle-fill text-danger me-2"></i>Upload Official ID Document
+                                </li>
+                                <li class="text-secondary mb-1"><i
+                                        class="bi bi-x-circle-fill text-danger me-2"></i>Verify Email & Phone</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        <div class="col-md-3 text-end">
+                            <a href="{% url 'kyc:my_documents' %}" class="btn btn-danger w-100 mb-2"><i
+                                    class="bi bi-file-earmark-arrow-up me-1"></i> Upload Documents</a>
+                            <a href="{% url 'edit_profile' %}" class="btn btn-outline-danger w-100"><i
+                                    class="bi bi-pencil me-1"></i> Complete Profile</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <!-- Compliance Status Info -->
+            <div class="modern-card" style="border-left: 5px solid #198754;">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-2 text-center mb-3 mb-md-0">
+                            <div class="position-relative d-inline-block">
+                                <div
+                                    style="width: 80px; height: 80px; border-radius: 50%; border: 6px solid #198754; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: bold; color: #198754; background: white;">
+                                    {{ risk_assessment.score }}
+                                </div>
+                            </div>
+                            <div class="small fw-bold text-success mt-1">Good Standing</div>
+                        </div>
+                        <div class="col-md-7 mb-3 mb-md-0">
+                            <h5 class="text-success"><i class="bi bi-shield-check me-2"></i>Profile Verified</h5>
+                            <p class="mb-0 text-muted">Your account is in good standing. You have access to active
+                                features.</p>
+                            {% if risk_assessment.score < 80 %} <div class="mt-2 small text-muted">
+                                <i class="bi bi-info-circle me-1"></i> Tip: Reach 80+ for instant approvals.
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-3 text-end">
+                        <a href="{% url 'kyc:verification_status' %}" class="btn btn-outline-success w-100">View
+                            Status</a>
+                    </div>
+                </div>
+            </div>
+    </div>
+    {% endif %}
+</div>
+</div>
+{% endif %}

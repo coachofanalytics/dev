@@ -1,0 +1,339 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2 text-dark"><i class="fas fa-chart-line mr-2"></i>Director Financial Overview</h1>
+    </div>
+
+    <!-- Date Range & Export -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body py-3">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label for="staff_start_date" class="form-label fw-semibold mb-1">From</label>
+                    <input type="date" id="staff_start_date" class="form-control form-control-sm">
+                </div>
+                <div class="col-md-3">
+                    <label for="staff_end_date" class="form-label fw-semibold mb-1">To</label>
+                    <input type="date" id="staff_end_date" class="form-control form-control-sm">
+                </div>
+                <div class="col-md-6 d-flex gap-2 align-items-end">
+                    <a id="staffExportCsv" href="{% url 'payments:staff_export_report' 'csv' %}" class="btn btn-outline-success btn-sm">
+                        <i class="fas fa-download me-1"></i> Export CSV
+                    </a>
+                    <a id="staffExportPdf" href="{% url 'payments:staff_export_report' 'pdf' %}" class="btn btn-outline-danger btn-sm">
+                        <i class="fas fa-file-pdf me-1"></i> Export PDF
+                    </a>
+                </div>
+            </div>
+            <small class="text-muted mt-1 d-block">Select a date range to filter, or leave blank to export all data.</small>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const startEl = document.getElementById('staff_start_date');
+        const endEl = document.getElementById('staff_end_date');
+        const csvBtn = document.getElementById('staffExportCsv');
+        const pdfBtn = document.getElementById('staffExportPdf');
+        const csvBase = csvBtn.href;
+        const pdfBase = pdfBtn.href;
+
+        function updateLinks() {
+            let params = '';
+            if (startEl.value) params += '?start_date=' + startEl.value;
+            if (endEl.value) params += (params ? '&' : '?') + 'end_date=' + endEl.value;
+            csvBtn.href = csvBase + params;
+            pdfBtn.href = pdfBase + params;
+        }
+        startEl.addEventListener('change', updateLinks);
+        endEl.addEventListener('change', updateLinks);
+    });
+    </script>
+
+    <!-- Key Platform Metrics -->
+    <div class="row mb-4">
+        <!-- Total Platform Revenue -->
+        <div class="col-md-3">
+            <div class="card shadow-sm border-left-success h-100 pb-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Total Platform Fees</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">${{ platform_fees_total|intcomma }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Volume -->
+        <div class="col-md-3">
+            <div class="card shadow-sm border-left-primary h-100 pb-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Total Volume Processed</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">${{ total_volume|intcomma }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-exchange-alt fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Raised -->
+        <div class="col-md-3">
+            <div class="card shadow-sm border-left-info h-100 pb-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Capital Raised</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">${{ total_raised_all|intcomma }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-hand-holding-usd fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Deals -->
+        <div class="col-md-3">
+            <div class="card shadow-sm border-left-warning h-100 pb-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Active Deals</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ active_investments_count }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-file-contract fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Revenue Streams & Recent Fees -->
+    <div class="row">
+        <div class="col-lg-12 mb-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Recent Fee Collections & Allocations</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>Ref ID</th>
+                                    <th>Date</th>
+                                    <th>Description</th>
+                                    <th>Type</th>
+                                    <th>Fund</th>
+                                    <th class="text-right">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for fee in recent_fees %}
+                                <tr>
+                                    <td><small>{{ fee.entry_id }}</small></td>
+                                    <td>{{ fee.created_at|date:"M d, Y H:i" }}</td>
+                                    <td>{{ fee.description }}</td>
+                                    <td><span class="badge badge-light border">{{ fee.get_entry_type_display }}</span>
+                                    </td>
+                                    <td><span class="badge badge-info">{{ fee.get_fund_type_display }}</span></td>
+                                    <td class="text-right font-weight-bold text-success">+${{ fee.amount|intcomma }}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">No recent fee collections recorded.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KYC Document Activity (Notifications) -->
+    <div class="row">
+        <div class="col-lg-12 mb-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3" style="background-color: #1a1a2e;">
+                    <h6 class="m-0 font-weight-bold text-white"><i class="fas fa-bell mr-2"></i>KYC Document Activity</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered" width="100%" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Document Type</th>
+                                    <th>Status</th>
+                                    <th>OCR Match %</th>
+                                    <th>Reviewed By</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for doc in kyc_notifications %}
+                                <tr>
+                                    <td>{{ doc.user.get_full_name|default:doc.user.username }}</td>
+                                    <td>{{ doc.get_document_type_display }}</td>
+                                    <td>
+                                        {% if doc.status == 'approved' %}
+                                            <span class="badge badge-success">Approved</span>
+                                        {% elif doc.status == 'rejected' %}
+                                            <span class="badge badge-danger">Rejected</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% widthratio doc.ocr_match_score 1 100 as ocr_pct %}
+                                        {{ ocr_pct }}%
+                                    </td>
+                                    <td>{% if doc.verified_by %}{{ doc.verified_by.get_full_name|default:doc.verified_by.username }}{% else %}—{% endif %}</td>
+                                    <td>{{ doc.verified_at|date:"M d, Y H:i" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6">
+                                        <div class="alert alert-info alert-permanent mb-0 text-center">No KYC documents have been reviewed yet.</div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KYC Documents Overview -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card shadow-sm border-left-primary h-100 pb-2">
+                <div class="card-body">
+                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Documents</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ kyc_stats.total }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm border-left-success h-100 pb-2">
+                <div class="card-body">
+                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Approved</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ kyc_stats.approved }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm border-left-warning h-100 pb-2">
+                <div class="card-body">
+                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Pending Review</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ kyc_stats.pending }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm border-left-danger h-100 pb-2">
+                <div class="card-body">
+                    <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Rejected</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ kyc_stats.rejected }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-12 mb-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3" style="background-color: #1a1a2e;">
+                    <h6 class="m-0 font-weight-bold text-white"><i class="fas fa-id-card mr-2"></i>KYC Documents Overview</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered" width="100%" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Document Type</th>
+                                    <th>Status</th>
+                                    <th>OCR Match %</th>
+                                    <th>Upload Date</th>
+                                    <th>Reviewed By</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for doc in kyc_documents %}
+                                <tr>
+                                    <td>{{ doc.user.get_full_name|default:doc.user.username }}</td>
+                                    <td>{{ doc.get_document_type_display }}</td>
+                                    <td>
+                                        {% if doc.status == 'approved' %}
+                                            <span class="badge badge-success">Approved</span>
+                                        {% elif doc.status == 'rejected' %}
+                                            <span class="badge badge-danger">Rejected</span>
+                                        {% elif doc.status == 'pending' %}
+                                            <span class="badge badge-warning">Pending</span>
+                                        {% elif doc.status == 'under_review' %}
+                                            <span class="badge badge-info">Under Review</span>
+                                        {% elif doc.status == 'expired' %}
+                                            <span class="badge badge-secondary">Expired</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% widthratio doc.ocr_match_score 1 100 as ocr_pct %}
+                                        <div class="d-flex align-items-center">
+                                            <div class="progress flex-grow-1 mr-2" style="height: 18px;">
+                                                <div class="progress-bar {% if doc.ocr_match_score >= 0.75 %}bg-success{% elif doc.ocr_match_score >= 0.50 %}bg-warning{% else %}bg-danger{% endif %}"
+                                                     role="progressbar"
+                                                     style="width: {{ ocr_pct }}%;"
+                                                     aria-valuenow="{{ ocr_pct }}"
+                                                     aria-valuemin="0"
+                                                     aria-valuemax="100">
+                                                </div>
+                                            </div>
+                                            <small class="font-weight-bold">{{ ocr_pct }}%</small>
+                                        </div>
+                                    </td>
+                                    <td>{{ doc.uploaded_at|date:"M d, Y H:i" }}</td>
+                                    <td>{% if doc.verified_by %}{{ doc.verified_by.get_full_name|default:doc.verified_by.username }}{% else %}—{% endif %}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6">
+                                        <div class="alert alert-info alert-permanent mb-0 text-center">No KYC documents uploaded yet.</div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

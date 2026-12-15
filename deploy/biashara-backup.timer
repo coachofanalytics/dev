@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily backup of Biashara Bridges
+
+[Timer]
+OnCalendar=*-*-* 03:20
+RandomizedDelaySec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

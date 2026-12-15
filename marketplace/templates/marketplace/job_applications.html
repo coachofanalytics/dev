@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Applications for {{ job.title }} - Biashara Bridges{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="h2">Applications for {{ job.title }}</h1>
+    <p><a href="{% url 'marketplace:my_jobs' %}">Back to my jobs</a></p>
+    {% for application in applications %}
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between flex-wrap gap-2">
+                <div>
+                    <h2 class="h5 mb-1"><a href="{% url 'profile' application.applicant.username %}">{% firstof application.applicant.get_full_name application.applicant.username %}</a></h2>
+                    <div class="text-muted small">Sent {{ application.applied_at|date:"j F Y" }}</div>
+                </div>
+                <form method="post" action="{% url 'marketplace:update_application_status' application.id %}" class="d-flex gap-2 align-items-start">
+                    {% csrf_token %}
+                    <label class="visually-hidden" for="status-{{ application.id }}">Status</label>
+                    <select name="status" id="status-{{ application.id }}" class="form-select form-select-sm">
+                        {% for value, label in status_choices %}<option value="{{ value }}" {% if value == application.status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-primary">Update</button>
+                </form>
+            </div>
+            <p class="mt-3 mb-3" style="white-space: pre-line;">{{ application.cover_letter }}</p>
+            <a href="{{ application.resume.url }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-file-earmark-person me-1"></i>Open CV</a>
+            {% if application.portfolio_url %}<a href="{{ application.portfolio_url }}" class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener nofollow">Portfolio</a>{% endif %}
+            <a href="{% url 'messaging:new_conversation' application.applicant.username %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-chat-dots me-1"></i>Message</a>
+        </div>
+    </div>
+    {% empty %}
+    <div class="alert alert-info">Nobody has applied yet.</div>
+    {% endfor %}
+</div>
+{% endblock %}
