@@ -14,7 +14,6 @@ from django.core.validators import MinValueValidator
 from django.db import models
 non_negative_amount = MinValueValidator(Decimal('0.00'))
 
-
 # Create your models here.
 class CustomerUser(AbstractUser):
     def get_category_display_name(self):

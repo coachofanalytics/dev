@@ -18,6 +18,13 @@ from allauth.core.exceptions import ImmediateHttpResponse
 from django.http import HttpResponseRedirect
 from django.utils import timezone
 from accounts.choices import CategoryChoices
+
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required, permission_required
+
+from .models import PaymentInformation
+
+
 # Create your views here..
 
 # @allowed_users(allowed_roles=['admin'])
@@ -257,3 +264,27 @@ def custom_social_login(request):
     except:
     
         return render(request, "accounts/registration/coda/join.html", {"form": UserForm()})
+
+
+@login_required
+@permission_required(
+    "accounts.view_paymentinformation",
+    raise_exception=True
+)
+def payment_information_list(request):
+
+    payments = PaymentInformation.objects.select_related(
+        "customer",
+        "plan",
+        "subplan"
+    ).all()
+
+    context = {
+        "payments": payments
+    }
+
+    return render(
+        request,
+        "accounts/paymentinformation_list.html",
+        context
+    )

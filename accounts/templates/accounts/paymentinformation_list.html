@@ -1,0 +1,75 @@
+
+{% extends "main/base_templates/new_base.html"%} {%load crispy_forms_tags%}{% block content %}
+
+{% block content %}
+
+<section id="career">
+  <div class="career text-center">
+
+    <h2>PAYMENT INFORMATION</h2>
+
+    <div class="table-responsive">
+      <table class="table table-borderless" style="width: 100%">
+
+        <thead class="border-bottom font-weight-bold">
+          <tr>
+            <th>Date</th>
+            <th>Customer</th>
+            <th>Payment Plan</th>
+            <th>Payment Subplan</th>
+            <th>Service Fee</th>
+            <th>Down Payment</th>
+            <th>Student Discount</th>
+            <th>Remaining Balance</th>
+            <th>Payment Method</th>
+            <th>Contract Submission Date</th>
+            <th>Client Signature Reference</th>
+            <th>Client Signed On</th>
+            <th>Company Representative</th>
+            <th>Representative Signed On</th>
+            <th>Updated At</th>
+            <th>Update</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for payment in payments %}
+          <tr>
+            <td>{{ payment.created_at|date:"F d, Y" }}</td>
+            <td>{{ payment.customer }}</td>
+            <td>{{ payment.plan }}</td>
+            <td>{{ payment.subplan|default_if_none:"-" }}</td>
+            <td>{{ payment.service_fee|floatformat:2 }}</td>
+            <td>{{ payment.down_payment|floatformat:2 }}</td>
+            <td>{{ payment.student_discount|default_if_none:"0.00" }}</td>
+            <td>{{ payment.remaining_balance|floatformat:2 }}</td>
+            <td>{{ payment.payment_method }}</td>
+            <td>{{ payment.contract_submission_date|date:"F d, Y" }}</td>
+            <td>{{ payment.client_signature_reference }}</td>
+            <td>{{ payment.client_signed_on|date:"F d, Y"|default:"-" }}</td>
+            <td>{{ payment.company_representative }}</td>
+            <td>{{ payment.representative_signed_on|date:"F d, Y"|default:"-" }}</td>
+            <td>{{ payment.updated_at|date:"F d, Y" }}</td>
+
+            <td>
+              <a class="article-title" href="#">Edit</a>
+            </td>
+          </tr>
+
+          {% empty %}
+          <tr>
+            <td colspan="16">
+              No payment information records available.
+            </td>
+          </tr>
+
+          {% endfor %}
+        </tbody>
+
+      </table>
+    </div>
+
+  </div>
+</section>
+
+{% endblock content %}
