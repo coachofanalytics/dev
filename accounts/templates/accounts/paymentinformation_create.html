@@ -1,0 +1,318 @@
+
+{% block content %}
+
+<style>
+    body {
+        margin: 0;
+        background: #f5f8f7;
+        font-family: Arial, sans-serif;
+        color: #142231;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    .payment-header {
+        background: #092e1c;
+        color: white;
+        padding: 25px 35px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .brand-logo {
+        background: white;
+        color: #16763c;
+        padding: 15px;
+        border-radius: 12px;
+        font-size: 24px;
+        font-weight: bold;
+    }
+
+    .brand-name {
+        font-size: 28px;
+        font-weight: bold;
+    }
+
+    .brand-description {
+        font-size: 12px;
+        color: #b1dac2;
+        margin-top: 6px;
+    }
+
+    .payment-container {
+        max-width: 1150px;
+        margin: 35px auto;
+        padding: 20px;
+    }
+
+    .module-label {
+        color: #16763c;
+        font-size: 13px;
+        font-weight: bold;
+        letter-spacing: 1px;
+    }
+
+    .page-description {
+        color: #64748b;
+        line-height: 1.6;
+    }
+
+    .form-card {
+        background: white;
+        padding: 30px;
+        border-radius: 16px;
+        border: 1px solid #e0e7e3;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        margin-top: 25px;
+    }
+
+    .section-title {
+        color: #16763c;
+        font-size: 18px;
+        border-bottom: 1px solid #e0e7e3;
+        padding-bottom: 12px;
+        margin-top: 25px;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 14px;
+        font-weight: bold;
+        margin-bottom: 9px;
+    }
+
+    .payment-input {
+        width: 100%;
+        padding: 13px;
+        border: 1px solid #cdd9d2;
+        border-radius: 8px;
+        font-size: 14px;
+        background: #ffffff;
+    }
+
+    .payment-input:focus {
+        outline: 2px solid #16763c;
+        outline-offset: 2px;
+    }
+
+    .required {
+        color: #dc2626;
+    }
+
+    .errorlist {
+        color: #b91c1c;
+        font-size: 13px;
+        padding-left: 20px;
+    }
+
+    .help-text {
+        color: #64748b;
+        font-size: 12px;
+        margin-top: 6px;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-top: 35px;
+        border-top: 1px solid #e0e7e3;
+        padding-top: 25px;
+    }
+
+    .save-btn {
+        background: #16763c;
+        color: white;
+        padding: 14px 25px;
+        border: none;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .save-btn:hover {
+        background: #092e1c;
+    }
+
+    .cancel-btn {
+        padding: 13px 25px;
+        border: 1px solid #cdd9d2;
+        border-radius: 8px;
+        text-decoration: none;
+        color: #334155;
+        background: white;
+        font-weight: bold;
+    }
+
+    .back-link {
+        color: #16763c;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .footer {
+        text-align: center;
+        color: #64748b;
+        font-size: 12px;
+        padding: 25px;
+    }
+
+    @media (max-width: 650px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .form-card {
+            padding: 18px;
+        }
+
+        .payment-container {
+            margin: 10px auto;
+            padding: 15px;
+        }
+    }
+</style>
+
+
+<header class="payment-header">
+
+    <div class="brand-logo">CO</div>
+
+    <div>
+        <div class="brand-name">CODA ACCOUNTS</div>
+
+        <div class="brand-description">
+            CUSTOMER PAYMENT INFORMATION & CONTRACT AUDIT MODULE
+        </div>
+    </div>
+
+</header>
+
+
+<main class="payment-container">
+
+    <a href="/accounts/payment-information/"
+       class="back-link">
+        ← Back to Payment Records
+    </a>
+
+    <br><br>
+
+    <div class="module-label">
+        ● ACCOUNTS MODULE • NEW PAYMENT RECORD
+    </div>
+
+    <h1>Create Payment Information</h1>
+
+    <p class="page-description">
+        Enter the customer payment details, financial
+        information and contract information below.
+    </p>
+
+
+    <div class="form-card">
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            {% for field in form %}
+
+                {% if field.name == "customer" %}
+
+                    <h2 class="section-title">
+                        01. Customer & Payment Plan
+                    </h2>
+
+                    <div class="form-grid">
+
+                {% elif field.name == "service_fee" %}
+
+                    </div>
+
+                    <h2 class="section-title">
+                        02. Financial Information
+                    </h2>
+
+                    <div class="form-grid">
+
+                {% elif field.name == "contract_submission_date" %}
+
+                    </div>
+
+                    <h2 class="section-title">
+                        03. Contract & Signature Information
+                    </h2>
+
+                    <div class="form-grid">
+
+                {% endif %}
+
+
+                <div class="form-group">
+
+                    <label for="{{ field.id_for_label }}">
+
+                        {{ field.label }}
+
+                        {% if field.field.required %}
+                            <span class="required">*</span>
+                        {% endif %}
+
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <div class="help-text">
+                            {{ field.help_text }}
+                        </div>
+                    {% endif %}
+
+                    {{ field.errors }}
+
+                </div>
+
+            {% endfor %}
+
+            </div>
+
+
+            <div class="form-actions">
+
+                <a href="/accounts/payment-information/"
+                   class="cancel-btn">
+                    Cancel
+                </a>
+
+                <button type="submit" class="save-btn">
+                    + Save Payment Record
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</main>
+
+
+<footer class="footer">
+    CODA ANALYTICS | Accounts Department |
+    Payment Information Management
+</footer>
+
+{% endblock content %}

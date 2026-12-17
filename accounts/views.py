@@ -23,6 +23,17 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, permission_required
 
 from .models import PaymentInformation
+from django.views.generic import CreateView
+from django.contrib.auth.mixins import (
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+)
+from django.contrib import messages
+
+from .models import PaymentInformation
+from .forms import PaymentInformationForm
+
+
 
 
 # Create your views here..
@@ -288,3 +299,35 @@ def payment_information_list(request):
         "accounts/paymentinformation_list.html",
         context
     )
+
+
+class PaymentInformationCreateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    CreateView
+):
+
+    model = PaymentInformation
+
+    form_class = PaymentInformationForm
+
+    template_name = (
+        "accounts/paymentinformation_create.html"
+    )
+
+    permission_required = (
+        "accounts.add_paymentinformation"
+    )
+
+    success_url = "/accounts/payment-information/"
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+
+        messages.success(
+            self.request,
+            "Payment information created successfully."
+        )
+
+        return response
+

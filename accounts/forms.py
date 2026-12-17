@@ -5,6 +5,8 @@ from django.utils.translation import gettext_lazy as _
 from django.core.validators import  RegexValidator,validate_email
 from django.core.exceptions import ValidationError
 import re
+from django import forms
+from .models import PaymentInformation
 # from django.db import transaction
 
 phone_regex = r'^\d{10}$'
@@ -142,4 +144,103 @@ class LoginForm(forms.Form):
         if not username_or_email:
             self.add_error('enter_your_username_or_email', "This field is required.")
         if not password:
-            self.add_error('password', "This field is required.")    
+            self.add_error('password', "This field is required.")   
+
+            
+
+
+
+class PaymentInformationForm(forms.ModelForm):
+
+    class Meta:
+        model = PaymentInformation
+
+        fields = [
+            "customer",
+            "plan",
+            "subplan",
+            "service_fee",
+            "down_payment",
+            "student_discount",
+            "remaining_balance",
+            "payment_method",
+            "contract_submission_date",
+            "client_signature_reference",
+            "client_signed_on",
+            "company_representative",
+            "representative_signed_on",
+        ]
+
+        widgets = {
+            "customer": forms.Select(),
+            "plan": forms.Select(),
+            "subplan": forms.Select(),
+
+            "service_fee": forms.NumberInput(
+                attrs={"min": "0", "step": "0.01"}
+            ),
+
+            "down_payment": forms.NumberInput(
+                attrs={"min": "0", "step": "0.01"}
+            ),
+
+            "student_discount": forms.NumberInput(
+                attrs={"min": "0", "step": "0.01"}
+            ),
+
+            "remaining_balance": forms.NumberInput(
+                attrs={"min": "0", "step": "0.01"}
+            ),
+
+            "payment_method": forms.TextInput(
+                attrs={"placeholder": "Enter payment method"}
+            ),
+
+            "contract_submission_date": forms.DateInput(
+                format="%Y-%m-%d",
+                attrs={"type": "date"}
+            ),
+
+            "client_signature_reference": forms.TextInput(
+                attrs={"placeholder": "Enter signature reference"}
+            ),
+
+            "client_signed_on": forms.DateInput(
+                format="%Y-%m-%d",
+                attrs={"type": "date"}
+            ),
+
+            "company_representative": forms.TextInput(
+                attrs={"placeholder": "Enter representative name"}
+            ),
+
+            "representative_signed_on": forms.DateInput(
+                format="%Y-%m-%d",
+                attrs={"type": "date"}
+            ),
+        }
+
+        labels = {
+            "customer": "Customer Name",
+            "plan": "Payment Plan",
+            "subplan": "Payment Subplan",
+            "service_fee": "Total Service Fee",
+            "down_payment": "Down Payment",
+            "student_discount": "Student Discount",
+            "remaining_balance": "Remaining Balance",
+            "payment_method": "Payment Method",
+            "contract_submission_date": "Contract Submission Date",
+            "client_signature_reference": "Client Signature Reference",
+            "client_signed_on": "Client Signed On",
+            "company_representative": "Company Representative",
+            "representative_signed_on": "Representative Signed On",
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        for field in self.fields.values():
+            field.widget.attrs.update({
+                "class": "payment-input"
+            })
+ 

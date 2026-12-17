@@ -1,75 +1,1421 @@
 
-{% extends "main/base_templates/new_base.html"%} {%load crispy_forms_tags%}{% block content %}
+{% load l10n %}
 
 {% block content %}
 
-<section id="career">
-  <div class="career text-center">
+<style>
+    :root {
+        --dark-green: #092e1c;
+        --green: #16763c;
+        --light-green: #e8f8ef;
+        --background: #f5f8f7;
+        --white: #ffffff;
+        --text: #142231;
+        --muted: #64748b;
+        --border: #e0e7e3;
+        --orange: #b77908;
+    }
 
-    <h2>PAYMENT INFORMATION</h2>
+    * {
+        box-sizing: border-box;
+    }
 
-    <div class="table-responsive">
-      <table class="table table-borderless" style="width: 100%">
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: var(--background);
+        color: var(--text);
+    }
 
-        <thead class="border-bottom font-weight-bold">
-          <tr>
-            <th>Date</th>
-            <th>Customer</th>
-            <th>Payment Plan</th>
-            <th>Payment Subplan</th>
-            <th>Service Fee</th>
-            <th>Down Payment</th>
-            <th>Student Discount</th>
-            <th>Remaining Balance</th>
-            <th>Payment Method</th>
-            <th>Contract Submission Date</th>
-            <th>Client Signature Reference</th>
-            <th>Client Signed On</th>
-            <th>Company Representative</th>
-            <th>Representative Signed On</th>
-            <th>Updated At</th>
-            <th>Update</th>
-          </tr>
-        </thead>
+    /* ================= HEADER ================= */
 
-        <tbody>
-          {% for payment in payments %}
-          <tr>
-            <td>{{ payment.created_at|date:"F d, Y" }}</td>
-            <td>{{ payment.customer }}</td>
-            <td>{{ payment.plan }}</td>
-            <td>{{ payment.subplan|default_if_none:"-" }}</td>
-            <td>{{ payment.service_fee|floatformat:2 }}</td>
-            <td>{{ payment.down_payment|floatformat:2 }}</td>
-            <td>{{ payment.student_discount|default_if_none:"0.00" }}</td>
-            <td>{{ payment.remaining_balance|floatformat:2 }}</td>
-            <td>{{ payment.payment_method }}</td>
-            <td>{{ payment.contract_submission_date|date:"F d, Y" }}</td>
-            <td>{{ payment.client_signature_reference }}</td>
-            <td>{{ payment.client_signed_on|date:"F d, Y"|default:"-" }}</td>
-            <td>{{ payment.company_representative }}</td>
-            <td>{{ payment.representative_signed_on|date:"F d, Y"|default:"-" }}</td>
-            <td>{{ payment.updated_at|date:"F d, Y" }}</td>
+    .payment-header {
+        background: var(--dark-green);
+        color: white;
+        padding: 25px 35px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
 
-            <td>
-              <a class="article-title" href="#">Edit</a>
-            </td>
-          </tr>
+    .brand {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
 
-          {% empty %}
-          <tr>
-            <td colspan="16">
-              No payment information records available.
-            </td>
-          </tr>
+    .brand-logo {
+        background: white;
+        color: var(--green);
+        padding: 16px;
+        border-radius: 14px;
+        font-size: 23px;
+        font-weight: bold;
+    }
 
-          {% endfor %}
-        </tbody>
+    .brand-name {
+        font-size: 28px;
+        font-weight: bold;
+    }
 
-      </table>
+    .accounts-label {
+        background: #19653c;
+        padding: 5px 12px;
+        border-radius: 5px;
+        font-size: 13px;
+        vertical-align: middle;
+    }
+
+    .brand-description {
+        color: #b1dac2;
+        font-size: 12px;
+        margin-top: 8px;
+        letter-spacing: 0.5px;
+    }
+
+    .navigation-item {
+        background: var(--green);
+        padding: 15px 22px;
+        border-radius: 8px;
+        font-weight: bold;
+        font-size: 14px;
+    }
+
+    /* ================= MAIN CONTENT ================= */
+
+    .payment-dashboard {
+        max-width: 1800px;
+        margin: auto;
+        padding: 35px;
+    }
+
+    .dashboard-intro {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 20px;
+        padding-bottom: 30px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .module-label {
+        color: var(--green);
+        font-size: 13px;
+        font-weight: bold;
+        letter-spacing: 1px;
+    }
+
+    .dashboard-title {
+        font-size: 36px;
+        margin: 12px 0;
+        letter-spacing: -1px;
+    }
+
+    .dashboard-description {
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.6;
+    }
+
+    .dashboard-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .payment-btn {
+        display: inline-block;
+        background: var(--green);
+        color: white;
+        text-decoration: none;
+        border: none;
+        border-radius: 9px;
+        padding: 13px 20px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .payment-btn:hover {
+        background: var(--dark-green);
+        color: white;
+    }
+
+    .export-btn {
+        background: var(--dark-green);
+    }
+
+    /* ================= SUMMARY CARDS ================= */
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 22px;
+        margin: 35px 0;
+    }
+
+    .summary-card {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 25px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .summary-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: bold;
+        min-height: 40px;
+    }
+
+    .summary-icon {
+        background: var(--light-green);
+        color: var(--green);
+        padding: 12px;
+        border-radius: 10px;
+        font-size: 20px;
+    }
+
+    .summary-value {
+        font-size: 29px;
+        font-weight: bold;
+        margin: 18px 0 8px;
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+    }
+
+    .summary-description {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .green-value {
+        color: var(--green);
+    }
+
+    .orange-value {
+        color: var(--orange);
+    }
+
+    /* ================= SEARCH AND FILTERS ================= */
+
+    .filter-panel {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 25px;
+        margin-bottom: 25px;
+    }
+
+    .filter-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+    }
+
+    .filter-title {
+        font-size: 17px;
+        font-weight: bold;
+    }
+
+    .reset-btn {
+        background: none;
+        color: var(--green);
+        border: none;
+        cursor: pointer;
+        font-weight: bold;
+        padding: 8px;
+    }
+
+    .filter-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr;
+        gap: 18px;
+    }
+
+    .filter-group label {
+        display: block;
+        font-size: 13px;
+        font-weight: bold;
+        margin-bottom: 8px;
+    }
+
+    .filter-group input,
+    .filter-group select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #cdd9d2;
+        border-radius: 8px;
+        background: white;
+        font-size: 14px;
+    }
+
+    /* ================= PAYMENT TABLE ================= */
+
+    .payment-table-panel {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        overflow: hidden;
+    }
+
+    .table-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 22px;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .table-title h3 {
+        margin: 0;
+    }
+
+    .record-count {
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .payment-table-responsive {
+        overflow-x: auto;
+    }
+
+    .payment-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 1050px;
+        text-align: left;
+    }
+
+    .payment-table th {
+        background: #f5f8f7;
+        color: #526170;
+        padding: 18px;
+        font-size: 12px;
+        text-transform: uppercase;
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .payment-table td {
+        padding: 23px 18px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+        font-size: 14px;
+    }
+
+    .payment-table tbody tr:hover {
+        background: #f8fcf9;
+    }
+
+    /* ================= CUSTOMER INFORMATION ================= */
+
+    .customer-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .customer-avatar {
+        background: #dcf8e7;
+        color: var(--green);
+        border: 1px solid #c8ebd7;
+        border-radius: 9px;
+        padding: 12px;
+        font-weight: bold;
+    }
+
+    .customer-name {
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+
+    .small-text {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.6;
+    }
+
+    .plan-name {
+        font-weight: bold;
+        margin-bottom: 7px;
+        text-transform: uppercase;
+    }
+
+    .subplan-label {
+        display: inline-block;
+        background: var(--light-green);
+        color: var(--green);
+        padding: 5px 9px;
+        border-radius: 5px;
+        font-size: 12px;
+        border: 1px solid #c8ebd7;
+    }
+
+    .method-label {
+        display: inline-block;
+        background: #edf1f4;
+        color: #334658;
+        padding: 6px 10px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: bold;
+        margin-bottom: 8px;
+    }
+
+    /* ================= FINANCIAL INFORMATION ================= */
+
+    .service-fee {
+        font-weight: bold;
+        margin-bottom: 7px;
+    }
+
+    .down-payment {
+        color: var(--green);
+        margin-bottom: 7px;
+    }
+
+    .student-discount {
+        color: var(--orange);
+        margin-bottom: 7px;
+    }
+
+    .balance-label {
+        display: inline-block;
+        background: #fff7df;
+        border: 1px solid #f0dfa5;
+        color: #87500b;
+        padding: 9px 13px;
+        border-radius: 8px;
+        font-weight: bold;
+        font-size: 16px;
+        white-space: nowrap;
+    }
+
+    /* ================= PAYMENT STATUS ================= */
+
+    .payment-status {
+        display: inline-block;
+        padding: 8px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: bold;
+        white-space: nowrap;
+    }
+
+    .status-paid {
+        background: #d9f7e7;
+        color: #075c35;
+    }
+
+    .status-partial {
+        background: #fff1cf;
+        color: #87500b;
+    }
+
+    .status-outstanding {
+        background: #fce9e9;
+        color: #b91c1c;
+    }
+
+    /* ================= DETAILS AND ACTIONS ================= */
+
+    .action-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .edit-button {
+        color: #b77908;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: bold;
+        padding: 7px 10px;
+        border: 1px solid #f0dfa5;
+        border-radius: 6px;
+    }
+
+    .edit-button:hover {
+        background: #fff7df;
+    }
+
+    .view-details {
+        margin-top: 12px;
+    }
+
+    .view-details summary {
+        color: var(--green);
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    .contract-details {
+        background: #f5f8f7;
+        padding: 12px;
+        border-radius: 8px;
+        margin-top: 10px;
+        font-size: 12px;
+        line-height: 1.8;
+        overflow-wrap: anywhere;
+    }
+
+    .empty-message {
+        text-align: center;
+        color: var(--muted);
+        padding: 40px !important;
+    }
+
+    .dashboard-footer {
+        text-align: center;
+        color: var(--muted);
+        padding: 25px 0;
+        font-size: 12px;
+    }
+
+    [hidden] {
+        display: none !important;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    summary:focus-visible {
+        outline: 3px solid #16763c;
+        outline-offset: 3px;
+    }
+
+    /* ================= RESPONSIVE DESIGN ================= */
+
+    @media screen and (max-width: 1100px) {
+        .summary-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .filter-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media screen and (max-width: 600px) {
+        .summary-grid,
+        .filter-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .payment-dashboard {
+            padding: 15px;
+        }
+
+        .payment-header {
+            padding: 20px;
+        }
+
+        .dashboard-title {
+            font-size: 26px;
+        }
+
+        .summary-value {
+            font-size: 24px;
+        }
+
+        .dashboard-actions {
+            width: 100%;
+        }
+    }
+</style>
+
+
+<!-- ================= CODA HEADER ================= -->
+
+<header class="payment-header">
+
+    <div class="brand">
+
+        <div class="brand-logo">CO</div>
+
+        <div>
+            <div class="brand-name">
+                CODA
+                <span class="accounts-label">ACCOUNTS</span>
+            </div>
+
+            <div class="brand-description">
+                CUSTOMER PAYMENT INFORMATION & CONTRACT AUDIT MODULE
+            </div>
+        </div>
+
     </div>
 
-  </div>
-</section>
+    <div class="navigation-item">
+        ▤ PAYMENT RECORDS DIRECTORY
+    </div>
+
+</header>
+
+
+<!-- ================= MAIN DASHBOARD ================= -->
+
+<main class="payment-dashboard">
+
+    <section class="dashboard-intro">
+
+        <div>
+
+            <div class="module-label">
+                ● ACCOUNTS MODULE • CUSTOMER PAYMENT AUDIT & CONTRACTS
+            </div>
+
+            <h1 class="dashboard-title">
+                Payment Information Management
+            </h1>
+
+            <p class="dashboard-description">
+                Track customer service fees, down payments,
+                student discounts, remaining balances,
+                payment plans and contract signatures.
+            </p>
+
+        </div>
+
+        <div class="dashboard-actions">
+
+            {% if can_create_payment and payment_create_url %}
+            <a href="{{ payment_create_url }}" class="payment-btn">
+                + NEW PAYMENT RECORD
+            </a>
+            {% endif %}
+
+            {% if can_export_payments and payment_export_url %}
+            <a href="{{ payment_export_url }}"
+               class="payment-btn export-btn">
+                ↓ EXPORT CSV RECORDS
+            </a>
+            {% endif %}
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= FINANCIAL SUMMARY ================= -->
+
+    <section class="summary-grid">
+
+        <div class="summary-card">
+
+            <div class="summary-heading">
+                GROSS SERVICE FEES
+                <span class="summary-icon">$</span>
+            </div>
+
+            <div class="summary-value" id="total-service-fee">
+                —
+            </div>
+
+            <div class="summary-description">
+                Total recorded service fees
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-heading">
+                TOTAL BALANCE OUTSTANDING
+                <span class="summary-icon">◷</span>
+            </div>
+
+            <div class="summary-value orange-value"
+                 id="total-balance">
+                —
+            </div>
+
+            <div class="summary-description">
+                Total stored remaining balances
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-heading">
+                DOWN PAYMENTS COLLECTED
+                <span class="summary-icon">▤</span>
+            </div>
+
+            <div class="summary-value green-value"
+                 id="total-down-payment">
+                —
+            </div>
+
+            <div class="summary-description">
+                Total recorded down payments
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-heading">
+                STUDENT DISCOUNTS
+                <span class="summary-icon">%</span>
+            </div>
+
+            <div class="summary-value"
+                 id="total-student-discount">
+                —
+            </div>
+
+            <div class="summary-description">
+                Records with a positive discount
+            </div>
+
+        </div>
+
+    </section>
+
+    <p class="small-text">
+        Financial summaries cover records on the current page,
+        before filtering. No currency is assumed.
+    </p>
+
+
+    <!-- ================= SEARCH AND FILTERS ================= -->
+
+    <section class="filter-panel" id="filter-panel" hidden>
+
+        <div class="filter-header">
+
+            <div class="filter-title">
+                PAYMENT RECORDS MULTI-FILTER & SEARCH
+            </div>
+
+            <button class="reset-btn"
+                    id="reset-filters"
+                    type="button">
+                ↻ Reset Filters
+            </button>
+
+        </div>
+
+        <div class="filter-grid">
+
+            <div class="filter-group">
+
+                <label for="customer-search">
+                    Search Customer
+                </label>
+
+                <input type="search"
+                       id="customer-search"
+                       placeholder="Search payment records...">
+
+            </div>
+
+
+            <div class="filter-group">
+
+                <label for="plan-filter">
+                    Payment Plan
+                </label>
+
+                <select id="plan-filter">
+                    <option value="">All Plans</option>
+                </select>
+
+            </div>
+
+
+            <div class="filter-group">
+
+                <label for="method-filter">
+                    Payment Method
+                </label>
+
+                <select id="method-filter">
+                    <option value="">All Methods</option>
+                </select>
+
+            </div>
+
+
+            <div class="filter-group">
+
+                <label for="status-filter">
+                    Payment Status
+                </label>
+
+                <select id="status-filter">
+
+                    <option value="">
+                        All Statuses
+                    </option>
+
+                    <option value="paid">
+                        Paid in Full
+                    </option>
+
+                    <option value="partial">
+                        Partial Balance
+                    </option>
+
+                    <option value="outstanding">
+                        Outstanding
+                    </option>
+
+                    <option value="review">
+                        Review Required
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= PAYMENT RECORDS ================= -->
+
+    <section class="payment-table-panel">
+
+        <div class="table-title">
+
+            <h3>Payment Records Directory</h3>
+
+            <span class="record-count"
+                  id="record-count"
+                  aria-live="polite">
+            </span>
+
+        </div>
+
+        <div class="payment-table-responsive"
+             tabindex="0"
+             role="region"
+             aria-label="Payment records">
+
+            <table class="payment-table">
+
+                <thead>
+
+                    <tr>
+                        <th scope="col">Customer & Contract Ref</th>
+                        <th scope="col">Selected Plan & Subplan</th>
+                        <th scope="col">Method & Representative</th>
+                        <th scope="col">Fee Breakdown</th>
+                        <th scope="col">Remaining Balance</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+
+                </thead>
+
+
+                <tbody id="payment-records">
+
+                    {% for payment in payments %}
+
+                    <tr class="payment-row"
+
+                        data-plan="{{ payment.plan_id }}"
+                        data-plan-name="{{ payment.plan }}"
+                        data-method="{{ payment.payment_method }}"
+
+                        data-fee="{{ payment.service_fee|unlocalize }}"
+                        data-down="{{ payment.down_payment|unlocalize }}"
+                        data-discount="{{ payment.student_discount|default_if_none:'0'|unlocalize }}"
+                        data-balance="{{ payment.remaining_balance|unlocalize }}">
+
+                        <!-- CUSTOMER -->
+
+                        <td>
+
+                            <div class="customer-info">
+
+                                <div class="customer-avatar">
+                                    {{ payment.customer|stringformat:"s"|slice:":2"|upper }}
+                                </div>
+
+                                <div>
+
+                                    <div class="customer-name">
+                                        {{ payment.customer }}
+                                    </div>
+
+                                    <div class="small-text">
+                                        {{ payment.created_at|date:"M d, Y" }}
+                                    </div>
+
+                                    <div class="small-text">
+                                        Record #{{ payment.pk }}
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <details class="view-details">
+
+                                <summary>
+                                    View Contract Details
+                                </summary>
+
+                                <div class="contract-details">
+
+                                    <strong>Contract Submission:</strong>
+                                    <br>
+                                    {{ payment.contract_submission_date|date:"F d, Y"|default:"-" }}
+
+                                    <br><br>
+
+                                    <strong>Client Signature Reference:</strong>
+                                    <br>
+                                    {{ payment.client_signature_reference|default:"-" }}
+
+                                    <br><br>
+
+                                    <strong>Client Signed On:</strong>
+                                    <br>
+                                    {{ payment.client_signed_on|date:"F d, Y"|default:"-" }}
+
+                                    <br><br>
+
+                                    <strong>Representative Signed On:</strong>
+                                    <br>
+                                    {{ payment.representative_signed_on|date:"F d, Y"|default:"-" }}
+
+                                    <br><br>
+
+                                    <strong>Last Updated:</strong>
+                                    <br>
+                                    {{ payment.updated_at|date:"F d, Y"|default:"-" }}
+
+                                </div>
+
+                            </details>
+
+                        </td>
+
+
+                        <!-- PAYMENT PLAN -->
+
+                        <td>
+
+                            <div class="plan-name">
+                                {{ payment.plan }}
+                            </div>
+
+                            <span class="subplan-label">
+                                {{ payment.subplan|default_if_none:"No Subplan" }}
+                            </span>
+
+                        </td>
+
+
+                        <!-- PAYMENT METHOD -->
+
+                        <td>
+
+                            <span class="method-label">
+                                {{ payment.payment_method }}
+                            </span>
+
+                            <div class="small-text">
+                                Rep: {{ payment.company_representative }}
+                            </div>
+
+                        </td>
+
+
+                        <!-- FEE BREAKDOWN -->
+
+                        <td>
+
+                            <div class="service-fee">
+                                Fee: {{ payment.service_fee|floatformat:2 }}
+                            </div>
+
+                            <div class="down-payment">
+                                Down: {{ payment.down_payment|floatformat:2 }}
+                            </div>
+
+                            <div class="student-discount">
+                                Discount: {{ payment.student_discount|default_if_none:"0.00" }}
+                            </div>
+
+                        </td>
+
+
+                        <!-- REMAINING BALANCE -->
+
+                        <td>
+
+                            <span class="balance-label">
+                                {{ payment.remaining_balance|floatformat:2 }}
+                            </span>
+
+                        </td>
+
+
+                        <!-- PAYMENT STATUS -->
+
+                        <td>
+
+                            {% if payment.remaining_balance == 0 %}
+
+                                <span class="payment-status status-paid">
+                                    PAID IN FULL
+                                </span>
+
+                            {% elif payment.remaining_balance > 0 %}
+
+                                {% if payment.down_payment > 0 %}
+
+                                    <span class="payment-status status-partial">
+                                        PARTIAL BALANCE
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="payment-status status-outstanding">
+                                        OUTSTANDING
+                                    </span>
+
+                                {% endif %}
+
+                            {% else %}
+
+                                <span class="payment-status status-outstanding">
+                                    REVIEW REQUIRED
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- ACTION BUTTONS -->
+
+                        <td>
+
+                            <div class="action-group">
+
+                                {% if can_edit_payments and payment_update_url_name %}
+
+                                    {% url payment_update_url_name payment.pk as edit_url %}
+
+                                    {% if edit_url %}
+
+                                        <a href="{{ edit_url }}"
+                                           class="edit-button"
+                                           aria-label="Edit payment {{ payment.pk }}">
+                                            ✎ Edit
+                                        </a>
+
+                                    {% else %}
+
+                                        <span class="small-text">
+                                            Edit unavailable
+                                        </span>
+
+                                    {% endif %}
+
+                                {% else %}
+
+                                    <span class="small-text">
+                                        Edit unavailable
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="7" class="empty-message">
+                            No payment information records available.
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+
+                    <tr id="no-results" hidden>
+
+                        <td colspan="7" class="empty-message">
+                            No payment records match your search.
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% if is_paginated %}
+        <nav class="table-title" aria-label="Payment record pages">
+
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}">
+                Previous
+            </a>
+            {% endif %}
+
+            <span>
+                Page {{ page_obj.number }} of {{ paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}">
+                Next
+            </a>
+            {% endif %}
+
+        </nav>
+        {% endif %}
+
+    </section>
+
+
+    <!-- ================= FOOTER ================= -->
+
+    <footer class="dashboard-footer">
+
+        CODA ANALYTICS |
+        Accounts Department |
+        Payment Information Management
+
+    </footer>
+
+</main>
+
+
+<!-- ================= JAVASCRIPT ================= -->
+
+<script>
+
+    (function () {
+
+        "use strict";
+
+        const rows = Array.from(
+            document.querySelectorAll(".payment-row")
+        );
+
+        const customerSearch =
+            document.getElementById("customer-search");
+
+        const planFilter =
+            document.getElementById("plan-filter");
+
+        const methodFilter =
+            document.getElementById("method-filter");
+
+        const statusFilter =
+            document.getElementById("status-filter");
+
+
+        // Convert decimal amounts to exact integer cents.
+
+        function toCents(value) {
+
+            const match = /^(-?)(\d+)(?:\.(\d{1,2}))?$/
+                .exec(String(value).trim());
+
+            if (!match) {
+                return null;
+            }
+
+            const sign = match[1] ? -1n : 1n;
+
+            const whole = BigInt(match[2]) * 100n;
+
+            const fraction = BigInt(
+                (match[3] || "").padEnd(2, "0")
+            );
+
+            return sign * (whole + fraction);
+
+        }
+
+
+        // Format financial amounts.
+
+        function formatAmount(cents) {
+
+            const absolute = cents < 0n ? -cents : cents;
+
+            return (cents < 0n ? "-" : "") +
+                (absolute / 100n).toLocaleString("en-US") +
+                "." +
+                String(absolute % 100n).padStart(2, "0");
+
+        }
+
+
+        // Calculate financial summary cards.
+
+        function calculateTotal(field) {
+
+            let total = 0n;
+
+            for (const row of rows) {
+
+                const amount = toCents(row.dataset[field]);
+
+                if (amount === null) {
+                    return "Review data";
+                }
+
+                total += amount;
+
+            }
+
+            return formatAmount(total);
+
+        }
+
+
+        document.getElementById(
+            "total-service-fee"
+        ).textContent = calculateTotal("fee");
+
+
+        document.getElementById(
+            "total-down-payment"
+        ).textContent = calculateTotal("down");
+
+
+        document.getElementById(
+            "total-balance"
+        ).textContent = calculateTotal("balance");
+
+
+        // Count discounts without assuming amounts or percentages.
+
+        const discountCount = rows.filter(function (row) {
+
+            const discount = toCents(row.dataset.discount);
+
+            return discount !== null && discount > 0n;
+
+        }).length;
+
+
+        document.getElementById(
+            "total-student-discount"
+        ).textContent = discountCount + " Records";
+
+
+        // Automatically populate filter options.
+
+        function populateFilter(select, field, labelField) {
+
+            const values = new Map();
+
+            rows.forEach(function (row) {
+
+                const value = row.dataset[field];
+
+                const label = row.dataset[labelField] || value;
+
+                if (value) {
+                    values.set(value, label);
+                }
+
+            });
+
+            values.forEach(function (label, value) {
+
+                const option = document.createElement("option");
+
+                option.value = value;
+
+                option.textContent = label;
+
+                select.appendChild(option);
+
+            });
+
+        }
+
+
+        populateFilter(planFilter, "plan", "planName");
+
+        populateFilter(methodFilter, "method", "method");
+
+
+        // Determine payment status.
+
+        function getPaymentStatus(row) {
+
+            const balance = toCents(row.dataset.balance);
+
+            const downPayment = toCents(row.dataset.down);
+
+            if (balance === null || balance < 0n) {
+                return "review";
+            }
+
+            if (balance === 0n) {
+                return "paid";
+            }
+
+            if (downPayment !== null && downPayment > 0n) {
+                return "partial";
+            }
+
+            return "outstanding";
+
+        }
+
+
+        // Search and filter payment records.
+
+        function filterPayments() {
+
+            const searchValue =
+                customerSearch.value.toLowerCase().trim();
+
+            const selectedPlan = planFilter.value;
+
+            const selectedMethod = methodFilter.value;
+
+            const selectedStatus = statusFilter.value;
+
+            let visibleRecords = 0;
+
+
+            rows.forEach(function (row) {
+
+                const matchesSearch =
+                    row.textContent.toLowerCase()
+                        .includes(searchValue);
+
+                const matchesPlan =
+                    selectedPlan === "" ||
+                    row.dataset.plan === selectedPlan;
+
+                const matchesMethod =
+                    selectedMethod === "" ||
+                    row.dataset.method === selectedMethod;
+
+                const matchesStatus =
+                    selectedStatus === "" ||
+                    getPaymentStatus(row) === selectedStatus;
+
+
+                const visible =
+                    matchesSearch &&
+                    matchesPlan &&
+                    matchesMethod &&
+                    matchesStatus;
+
+
+                row.hidden = !visible;
+
+                if (visible) {
+                    visibleRecords++;
+                }
+
+            });
+
+
+            document.getElementById(
+                "record-count"
+            ).textContent =
+                visibleRecords + " of " +
+                rows.length + " Records";
+
+
+            document.getElementById(
+                "no-results"
+            ).hidden =
+                rows.length === 0 || visibleRecords !== 0;
+
+        }
+
+
+        // Filter event listeners.
+
+        customerSearch.addEventListener(
+            "input", filterPayments
+        );
+
+        planFilter.addEventListener(
+            "change", filterPayments
+        );
+
+        methodFilter.addEventListener(
+            "change", filterPayments
+        );
+
+        statusFilter.addEventListener(
+            "change", filterPayments
+        );
+
+
+        // Reset all filters.
+
+        document.getElementById(
+            "reset-filters"
+        ).addEventListener("click", function () {
+
+            customerSearch.value = "";
+
+            planFilter.value = "";
+
+            methodFilter.value = "";
+
+            statusFilter.value = "";
+
+            filterPayments();
+
+            customerSearch.focus();
+
+        });
+
+
+        // Initialize dashboard.
+
+        document.getElementById(
+            "filter-panel"
+        ).hidden = false;
+
+        filterPayments();
+
+    })();
+
+</script>
 
 {% endblock content %}

@@ -8,10 +8,15 @@ urlpatterns = [
     path('join/', views.join, name='join'),
     path('login/', views.login_view, name='account-login'),
     path('profile/', views.profile, name='account-profile'),
-    path('application/', include('application.urls')),
+    
     path(
     "payment-information/",
     views.payment_information_list,
     name="payment_information_list"
+),
+    path(
+    "payment-information/create/",
+    views.PaymentInformationCreateView.as_view(),
+    name="payment_information_create",
 ),
 ]
