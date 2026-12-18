@@ -594,13 +594,13 @@
         <div class="dashboard-actions">
 
             {% if can_create_payment and payment_create_url %}
-            <a href="{{ payment_create_url }}" class="payment-btn">
+            <a href="{{% url 'accounts:payment_information_create'%}}" class="payment-btn">
                 + NEW PAYMENT RECORD
             </a>
             {% endif %}
 
             {% if can_export_payments and payment_export_url %}
-            <a href="{{ payment_export_url }}"
+            <a href="#"
                class="payment-btn export-btn">
                 ↓ EXPORT CSV RECORDS
             </a>
@@ -1026,7 +1026,7 @@
 
                                     {% if edit_url %}
 
-                                        <a href="{{ edit_url }}"
+                                        <a href="#"
                                            class="edit-button"
                                            aria-label="Edit payment {{ payment.pk }}">
                                             ✎ Edit
@@ -1086,7 +1086,7 @@
         <nav class="table-title" aria-label="Payment record pages">
 
             {% if page_obj.has_previous %}
-            <a href="?page={{ page_obj.previous_page_number }}">
+            <a href="?page=#">
                 Previous
             </a>
             {% endif %}
@@ -1096,7 +1096,7 @@
             </span>
 
             {% if page_obj.has_next %}
-            <a href="?page={{ page_obj.next_page_number }}">
+            <a href="?page=#">
                 Next
             </a>
             {% endif %}

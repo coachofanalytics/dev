@@ -16,7 +16,8 @@ urlpatterns = [
 ),
     path(
     "payment-information/create/",
-    views.PaymentInformationCreateView.as_view(),
+    views.payment_information_create,
     name="payment_information_create",
 ),
+
 ]

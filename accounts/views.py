@@ -316,10 +316,10 @@ class PaymentInformationCreateView(
     )
 
     permission_required = (
-        "accounts.add_paymentinformation"
+        "accounts:Payment_information_create"
     )
 
-    success_url = "/accounts/payment-information/"
+    success_url = "accounts:Payment_information_create"
 
     def form_valid(self, form):
         response = super().form_valid(form)
