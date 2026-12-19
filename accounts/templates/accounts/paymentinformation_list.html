@@ -594,7 +594,7 @@
         <div class="dashboard-actions">
 
             {% if can_create_payment and payment_create_url %}
-            <a href="{{% url 'accounts:payment_information_create'%}}" class="payment-btn">
+            <a href="#" class="payment-btn">
                 + NEW PAYMENT RECORD
             </a>
             {% endif %}
@@ -1086,7 +1086,7 @@
         <nav class="table-title" aria-label="Payment record pages">
 
             {% if page_obj.has_previous %}
-            <a href="?page=#">
+            <a href="#">
                 Previous
             </a>
             {% endif %}
@@ -1096,7 +1096,7 @@
             </span>
 
             {% if page_obj.has_next %}
-            <a href="?page=#">
+            <a href="#">
                 Next
             </a>
             {% endif %}

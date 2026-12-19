@@ -1,0 +1,405 @@
+
+
+
+{% block content %}
+
+<style>
+  .payment-dashboard {
+    background: #f1f5f9;
+    font-family: Arial, sans-serif;
+    color: #1e293b;
+    padding: 30px;
+    min-height: 100vh;
+  }
+
+  .payment-dashboard * {
+    box-sizing: border-box;
+  }
+
+  .payment-header {
+    background: #10243e;
+    color: white;
+    padding: 25px 30px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+  }
+
+  .payment-header h1 {
+    font-size: 26px;
+    margin: 0 0 8px;
+    color: white;
+  }
+
+  .payment-header p {
+    color: #cbd5e1;
+    margin: 0;
+    font-size: 14px;
+  }
+
+  .payment-breadcrumb {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 20px;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+  }
+
+  .summary-card {
+    background: white;
+    padding: 22px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+    border-left: 4px solid #2563eb;
+  }
+
+  .summary-card p {
+    font-size: 13px;
+    color: #64748b;
+    margin: 0 0 10px;
+  }
+
+  .summary-card h3 {
+    font-size: 25px;
+    margin: 0;
+  }
+
+  .summary-card.paid {
+    border-color: #16a34a;
+    color: #15803d;
+  }
+
+  .summary-card.discount {
+    border-color: #7c3aed;
+    color: #7c3aed;
+  }
+
+  .summary-card.balance {
+    border-color: #d97706;
+    color: #b45309;
+  }
+
+  .payment-panel {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+  }
+
+  .payment-panel h2 {
+    font-size: 19px;
+    color: #10243e;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 15px;
+    margin: 0 0 22px;
+  }
+
+  .payment-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+  }
+
+  .payment-field label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 8px;
+  }
+
+  .payment-field input,
+  .payment-field select,
+  .payment-field textarea {
+    width: 100%;
+    min-height: 45px;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #1e293b;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+  }
+
+  .payment-field input:focus,
+  .payment-field select:focus,
+  .payment-field textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+  }
+
+  .payment-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 25px;
+  }
+
+  .payment-save {
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 14px 25px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .payment-save:hover {
+    background: #1d4ed8;
+  }
+
+  .payment-cancel {
+    background: #ffffff;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 13px 25px;
+    text-decoration: none;
+    font-size: 14px;
+  }
+
+  .payment-cancel:hover {
+    background: #e2e8f0;
+  }
+
+  .payment-dashboard .errorlist {
+    color: #b91c1c;
+    font-size: 13px;
+    padding-left: 20px;
+  }
+
+  .payment-footer {
+    text-align: center;
+    color: #64748b;
+    font-size: 12px;
+    padding: 25px 0;
+  }
+
+  @media (max-width: 1000px) {
+    .summary-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .payment-dashboard {
+      padding: 15px;
+    }
+
+    .summary-grid,
+    .payment-form-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+</style>
+
+<div class="payment-dashboard">
+
+  <!-- HEADER -->
+
+  <div class="payment-header">
+    <h1>CODA | Payment Management</h1>
+    <p>Financial Administration and Customer Management</p>
+  </div>
+
+  <!-- BREADCRUMB -->
+
+  <div class="payment-breadcrumb">
+    Finance / Payment Information / Update Record
+  </div>
+
+  <!-- PAGE TITLE -->
+
+  <h2>Update Payment Information</h2>
+
+  <p>
+    Update customer financial and contract details.
+    Record #{{ object.pk }}
+  </p>
+
+  <!-- FINANCIAL SUMMARY -->
+
+  <div class="summary-grid">
+
+    <div class="summary-card">
+      <p>Total Service Fee</p>
+      <h3>{{ object.service_fee|floatformat:2 }}</h3>
+    </div>
+
+    <div class="summary-card paid">
+      <p>Down Payment</p>
+      <h3>{{ object.down_payment|floatformat:2 }}</h3>
+    </div>
+
+    <div class="summary-card discount">
+      <p>Student Discount</p>
+      <h3>
+        {{ object.student_discount|default_if_none:"0.00"|floatformat:2 }}
+      </h3>
+    </div>
+
+    <div class="summary-card balance">
+      <p>Remaining Balance</p>
+      <h3>{{ object.remaining_balance|floatformat:2 }}</h3>
+    </div>
+
+  </div>
+
+  <!-- UPDATE FORM -->
+
+  <form method="POST">
+
+    {% csrf_token %}
+
+    {{ form.non_field_errors }}
+
+    <!-- CUSTOMER INFORMATION -->
+
+    <div class="payment-panel">
+
+      <h2>01. Customer Information</h2>
+
+      <div class="payment-form-grid">
+
+        <div class="payment-field">
+          {{ form.customer.label_tag }}
+          {{ form.customer }}
+          {{ form.customer.errors }}
+        </div>
+
+        <div class="payment-field">
+          {{ form.plan.label_tag }}
+          {{ form.plan }}
+          {{ form.plan.errors }}
+        </div>
+
+        <div class="payment-field">
+          {{ form.subplan.label_tag }}
+          {{ form.subplan }}
+          {{ form.subplan.errors }}
+        </div>
+
+        <div class="payment-field">
+          {{ form.payment_method.label_tag }}
+          {{ form.payment_method }}
+          {{ form.payment_method.errors }}
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- FINANCIAL INFORMATION -->
+
+    <div class="payment-panel">
+
+      <h2>02. Financial Information</h2>
+
+      <div class="payment-form-grid">
+
+        <div class="payment-field">
+          {{ form.service_fee.label_tag }}
+          {{ form.service_fee }}
+          {{ form.service_fee.errors }}
+        </div>
+
+        <div class="payment-field">
+          {{ form.down_payment.label_tag }}
+          {{ form.down_payment }}
+          {{ form.down_payment.errors }}
+        </div>
+
+        <div class="payment-field">
+          {{ form.student_discount.label_tag }}
+          {{ form.student_discount }}
+          {{ form.student_discount.errors }}
+        </div>
+
+        <div class="payment-field">
+          {{ form.remaining_balance.label_tag }}
+          {{ form.remaining_balance }}
+          {{ form.remaining_balance.errors }}
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- CONTRACT INFORMATION -->
+
+    <div class="payment-panel">
+
+      <h2>03. Contract Information</h2>
+
+      <div class="payment-form-grid">
+
+        <div class="payment-field">
+          {{ form.contract_submission_date.label_tag }}
+          {{ form.contract_submission_date }}
+          {{ form.contract_submission_date.errors }}
+        </div>
+
+        <div class="payment-field">
+          {{ form.client_signature_reference.label_tag }}
+          {{ form.client_signature_reference }}
+          {{ form.client_signature_reference.errors }}
+        </div>
+
+        <div class="payment-field">
+          {{ form.client_signed_on.label_tag }}
+          {{ form.client_signed_on }}
+          {{ form.client_signed_on.errors }}
+        </div>
+
+        <div class="payment-field">
+          {{ form.company_representative.label_tag }}
+          {{ form.company_representative }}
+          {{ form.company_representative.errors }}
+        </div>
+
+        <div class="payment-field">
+          {{ form.representative_signed_on.label_tag }}
+          {{ form.representative_signed_on }}
+          {{ form.representative_signed_on.errors }}
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ACTION BUTTONS -->
+
+    <div class="payment-actions">
+
+      <a href="#"
+         class="payment-cancel">
+        Cancel
+      </a>
+
+      <button type="submit" class="payment-save">
+        Save Changes
+      </button>
+
+    </div>
+
+  </form>
+
+  <div class="payment-footer">
+    CODA Analytics | Financial Management System
+    &copy; {% now "Y" %}
+  </div>
+
+</div>
+
+{% endblock content %}

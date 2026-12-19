@@ -23,15 +23,26 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, permission_required
 
 from .models import PaymentInformation
-from django.views.generic import CreateView
+from django.views.generic import CreateView,UpdateView
 from django.contrib.auth.mixins import (
     LoginRequiredMixin,
     PermissionRequiredMixin,
 )
 from django.contrib import messages
 
-from .models import PaymentInformation
+
 from .forms import PaymentInformationForm
+from django.views.generic import CreateView
+from django.contrib.auth.mixins import (
+    LoginRequiredMixin,
+    PermissionRequiredMixin
+)
+from django.urls import reverse_lazy
+
+
+
+
+
 
 
 
@@ -301,6 +312,10 @@ def payment_information_list(request):
     )
 
 
+
+
+
+
 class PaymentInformationCreateView(
     LoginRequiredMixin,
     PermissionRequiredMixin,
@@ -311,15 +326,13 @@ class PaymentInformationCreateView(
 
     form_class = PaymentInformationForm
 
-    template_name = (
-        "accounts/paymentinformation_create.html"
-    )
+    template_name = "accounts/paymentinformation_create.html"
 
-    permission_required = (
-        "accounts:Payment_information_create"
-    )
+    permission_required = "accounts.add_paymentinformation"
 
-    success_url = "accounts:Payment_information_create"
+    success_url = reverse_lazy(
+        "accounts:payment_information_list"
+    )
 
     def form_valid(self, form):
         response = super().form_valid(form)
@@ -331,3 +344,36 @@ class PaymentInformationCreateView(
 
         return response
 
+
+
+class PaymentInformationUpdateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    UpdateView
+):
+
+    model = PaymentInformation
+
+    form_class = PaymentInformationForm
+
+    template_name = (
+        "accounts/paymentinformation_update.html"
+    )
+
+    permission_required = (
+        "accounts.change_paymentinformation"
+    )
+
+    success_url = reverse_lazy(
+        "accounts:payment_information_list"
+    )
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+
+        messages.success(
+            self.request,
+            "Payment information updated successfully."
+        )
+
+        return response
