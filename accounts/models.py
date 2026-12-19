@@ -8,8 +8,16 @@ from django.core.exceptions import ValidationError
 # from django.db import models
 from django.contrib.auth.models import AbstractUser, Group
 from accounts.choices import CategoryChoices, SubCategoryChoices
-from django_countries.fields import CountryField
-
+from django_countries.fields import CountryField 
+from decimal import Decimal
+from decimal import Decimal
+from django.core.validators import MinValueValidator
+from django.conf import settings
+# from django.db import models
+from django.core.exceptions import ValidationError
+non_negative_amount = MinValueValidator(Decimal("0.00"))
+from django.db import models
+from django.utils import timezone
 def validate_resume_size(file):
     maximum_size = 5 * 1024 * 1024  # 5 MB
     if file.size > maximum_size:
@@ -253,39 +261,138 @@ class PaymentHistory(models.Model):
         self.save(update_fields=["status", "notes", "updated_at"])
 
 
-class Tracker(models.Model):
-    category = models.CharField(max_length=25)
-    sub_category = models.CharField(max_length=25)
-    plan = models.CharField(max_length=255)
+        non_negative_amount = MinValueValidator(Decimal("0.00"))
 
-    empname = models.IntegerField()
-    author = models.IntegerField()
-
-    employee = models.CharField(max_length=255)
-    login_date = models.DateTimeField()
-
-    start_time = models.TimeField(null=True, blank=True)
-    duration = models.PositiveIntegerField(null=True, blank=True)
+class PaymentPlan(models.Model):
+    name = models.CharField(max_length=100)
 
     def __str__(self):
-        return f"{self.employee} - {self.category} - {self.login_date}"
+        return self.name
 
-
-class LoginHistory(models.Model):
-    user = models.ForeignKey(
-        'CustomerUser',
-        on_delete=models.CASCADE,
-        related_name="login_history"
+class PaymentSubplan(models.Model):
+    plan = models.ForeignKey(
+        PaymentPlan,
+        on_delete=models.PROTECT,
+        related_name="subplans"
     )
-    login_time = models.DateTimeField(null=True, blank=True)
-    logout_time = models.DateTimeField(null=True, blank=True)
-    start_time = models.TimeField(null=True, blank=True)
-    end_time = models.TimeField(null=True, blank=True)
+    name = models.CharField(max_length=100)
+
+    def __str__(self):
+        return self.name
+
+class PaymentInformation(models.Model):
+
+    PAYMENT_METHOD_CHOICES = [
+        ("cash", "Cash"),
+        ("mpesa", "M-Pesa"),
+        ("zelle", "Zelle"),
+        ("cash_app", "Cash App"),
+        ("bank_transfer", "Bank Transfer"),
+        ("card", "Card"),
+        ("other", "Other"),
+    ]
+
+    customer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="payment_information_records"
+    )
+
+    plan = models.ForeignKey(
+        PaymentPlan,
+        on_delete=models.PROTECT
+    )
+
+    subplan = models.ForeignKey(
+        PaymentSubplan,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True
+    )
+
+    service_fee = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        validators=[non_negative_amount]
+    )
+
+    down_payment = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=Decimal("0.00"),
+        validators=[non_negative_amount]
+    )
+
+    student_discount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=Decimal("0.00"),
+        validators=[non_negative_amount]
+    )
+
+    remaining_balance = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        validators=[non_negative_amount]
+    )
+
+    payment_method = models.CharField(
+        max_length=50,
+        choices=PAYMENT_METHOD_CHOICES
+    )
+
+    contract_submission_date = models.DateField(
+        null=True,
+        blank=True
+    )
+
+    client_signature_reference = models.CharField(
+        max_length=255,
+        blank=True
+    )
+
+    client_signed_on = models.DateField(
+        null=True,
+        blank=True
+    )
+
+    company_representative = models.CharField(
+        max_length=150,
+        blank=True
+    )
+
+    representative_signed_on = models.DateField(
+        null=True,
+        blank=True
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True
+    )
 
     class Meta:
-        verbose_name_plural = "Login History"
-        ordering = ["-login_time"]
+        ordering = ("-created_at", "-pk")
+        verbose_name = "Payment Information"
+        verbose_name_plural = "Payment Information"
+
+    def clean(self):
+        super().clean()
+
+        if self.plan_id and self.subplan_id:
+            if not PaymentSubplan.objects.filter(
+                pk=self.subplan_id,
+                plan_id=self.plan_id
+            ).exists():
+                raise ValidationError({
+                    "subplan": (
+                        "The selected subplan must belong "
+                        "to the selected payment plan."
+                    )
+                })
 
     def __str__(self):
-        return f"{self.user.username} - {self.login_time} to {self.logout_time}"
-    
+        return f"{self.customer} - {self.plan}"
